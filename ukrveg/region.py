@@ -1,0 +1,66 @@
+"""Кордон України та межі областей з OpenStreetMap; тайли, які займає область."""
+import math
+from pathlib import Path
+
+import numpy as np
+import pyogrio
+import shapely
+from shapely import box
+
+from . import osm
+from .geo import cells_for, to_px
+
+QUERY = '[out:json][timeout:170];relation["ISO3166-1"="{code}"][boundary=administrative];out geom;'
+
+
+def _path(code, data_dir):
+    return Path(data_dir) / "regions" / f"{code}.json.gz"
+
+
+def extract(data_dir):
+    """Межі всіх областей із витягу OSM; у кеші той самий вигляд, що й у відповіді Overpass. -> коди"""
+    pyogrio.set_gdal_config_options({"OSM_CONFIG_FILE": str(Path(__file__).with_name("osmconf_regions.ini")),
+                                     "CPL_TMPDIR": str(data_dir), "OSM_MAX_TMPFILE_SIZE": "4000"})
+    meta, _, geoms, fields = pyogrio.raw.read(osm.source(data_dir), layer="multipolygons",
+                                              where="admin_level = '4' AND \"ISO3166-2\" IS NOT NULL")
+    codes = dict(zip(meta["fields"], fields))["ISO3166-2"]
+    for code, geom in zip(codes, shapely.from_wkb(geoms)):
+        line = lambda r: [{"lon": x, "lat": y} for x, y in r.coords]
+        members = [dict(type="way", role=role, geometry=line(r)) for p in geom.geoms
+                   for role, rings in (("outer", [p.exterior]), ("inner", p.interiors)) for r in rings]
+        osm.write_part(_path(code, data_dir), [dict(type="relation", members=members)])
+    return sorted(codes)
+
+
+def load(code, data_dir):
+    """code: UA або код області (UA-46). -> багатокутник у градусах"""
+    path = _path(code, data_dir)
+    if not path.exists():
+        if "-" in code:
+            extract(data_dir)
+        else:
+            osm.write_part(path, osm.fetch(QUERY.format(code=code)))
+    parts = [p for el in (osm.read_part(path) if path.exists() else []) if el["type"] == "relation"
+             for p in osm.relation_polygons(el)]
+    if not parts:
+        raise ValueError(f"OSM не має межі для {code}")
+    return shapely.union_all(parts)
+
+
+def to_pixels(geom):
+    return shapely.transform(geom, lambda a: np.column_stack(to_px(a[:, 0], a[:, 1])))
+
+
+def tiles(geom):
+    """-> [(широта, довгота)] тайлів, яких торкається область"""
+    w, s, e, n = geom.bounds
+    return [(lat, lon) for lat in range(math.floor(s), math.ceil(n)) for lon in range(math.floor(w), math.ceil(e))
+            if geom.intersection(box(lon, lat, lon + 1, lat + 1)).area > 1e-7]
+
+
+def cells(bbox, geom, size, margin):
+    """Клітинки bbox, ядро яких торкається області."""
+    px = to_pixels(geom)
+    shapely.prepare(px)
+    return [c for c in cells_for(bbox, size, margin)
+            if px.intersects(box(c.cx * size, c.cy * size, (c.cx + 1) * size, (c.cy + 1) * size))]

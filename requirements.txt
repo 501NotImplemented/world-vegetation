@@ -1,0 +1,7 @@
+numpy
+scipy
+opencv-python
+rasterio
+shapely
+pyogrio
+pytest
