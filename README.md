@@ -1,51 +1,55 @@
-# ukrveg: рослинність України для X-Plane 12
+# ukrveg: vegetation of Ukraine for X-Plane 12
 
-Інструмент будує для X-Plane 12 оверлей із лісами, окремими деревами й кущами там, де вони ростуть насправді.
-Розташування й висоту рослин бере з карти висоти крон Meta та World Resources Institute, а моделі — зі стандартної
-бібліотеки X-Plane 12.
+A tool that builds an X-Plane 12 overlay with forests, single trees and shrubs where they really grow. Plant positions
+and heights come from the canopy height map by Meta and the World Resources Institute; the models come from the default
+X-Plane 12 library.
 
-Готовий пакет `Ukraine_Vegetation` доповнює simHeaven X-WORLD Pro Europe, а не замінює його: де simHeaven уже посадив
-ліс чи дерева, нових не буде. Без simHeaven інструмент теж працює.
+The resulting package, `Ukraine_Vegetation`, adds to simHeaven X-WORLD Pro Europe and does not replace it: where simHeaven
+already has a forest or trees, no new ones are placed. The tool also works without simHeaven.
 
-## Завантажити готові ліси
+## Download the finished forests
 
-Готовий пакет на всю Україну (111 тайлів, близько 990 млн дерев, 31 млн кущів і 1,1 млн га лісових полігонів) лежить у
-[релізах](https://github.com/501NotImplemented/ukraine-vegetation/releases/latest) чотирма архівами. Разом це 4,3 ГБ, а
-після розпакування 5,8 ГБ. У самому git їх немає, бо GitHub не приймає файлів понад 100 МБ.
+The finished package for all of Ukraine (111 tiles, about 990 million trees, 31 million shrubs and 1.1 million hectares of
+forest polygons) is in the [releases](https://github.com/501NotImplemented/ukraine-vegetation/releases/latest) as four
+archives. They take 4.3 GB together, 5.8 GB unpacked. They are not in git itself, because GitHub does not accept files
+over 100 MB there.
 
-| Архів | Довгота |
+| Archive | Longitude |
 | --- | --- |
-| `Ukraine_Vegetation_1_E022-E027.zip` | 22°–27° сх. д. |
-| `Ukraine_Vegetation_2_E027-E031.zip` | 27°–31° сх. д. |
-| `Ukraine_Vegetation_3_E031-E034.zip` | 31°–34° сх. д. |
-| `Ukraine_Vegetation_4_E034-E041.zip` | 34°–41° сх. д. |
+| `Ukraine_Vegetation_1_E022-E027.zip` | 22°–27° E |
+| `Ukraine_Vegetation_2_E027-E031.zip` | 27°–31° E |
+| `Ukraine_Vegetation_3_E031-E034.zip` | 31°–34° E |
+| `Ukraine_Vegetation_4_E034-E041.zip` | 34°–41° E |
 
-1. Завантажте всі частини або лише потрібні: кожна працює окремо.
-2. Розпакуйте їх у `X-Plane 12/Custom Scenery`. Усі частини складаються в одну теку `Ukraine_Vegetation`.
-3. У `scenery_packs.ini` поставте її нижче аеропортів і вище ортофото та мешу.
+1. Download all the parts or only the ones you need: each works on its own.
+2. Unpack them into `X-Plane 12/Custom Scenery`. All parts go into one folder, `Ukraine_Vegetation`.
+3. In `scenery_packs.ini`, put it below the airports and above orthophotos and meshes.
 
-Пакет зібрано з урахуванням simHeaven X-WORLD Pro Europe: там, де simHeaven має свої ліси, нових немає. Без simHeaven у
-цих місцях лишаться прогалини. Щоб їх не було, зберіть пакет самостійно, як описано нижче.
+The package was built with simHeaven X-WORLD Pro Europe installed, so it has no forests where simHeaven has its own.
+Without simHeaven those places stay empty. To fill them, build the package yourself as described below.
 
-## Як це працює
+## How it works
 
-1. **Карта крон.** Кожен тайл 1°×1° ділиться на клітинки, для них завантажується карта висот (близько 0,77 м на піксель).
-2. **Маски.** Рослини не ставляться на будівлях, дорогах, коліях і воді (OpenStreetMap), на аеродромах (`apt.dat` усіх
-   увімкнених пакетів), на будівлях із пакетів `*_VFR` і там, де вже є рослинність simHeaven.
-3. **Розпізнавання.** Суцільні крони площею від 2000 м² стають полігонами лісу. Вужчі смуги й низькі зарості —
-   окремими деревами. Рослини заввишки 1,5–3 м — кущами.
-4. **Моделі.** Породу дерева інструмент добирає випадково з тих, що підходять за висотою.
-5. **Запис.** Результат обрізається кордоном України й зберігається як DSF без зон виключення, щоб не зникли ліси simHeaven.
+1. **Canopy map.** Each 1°×1° tile is split into cells, and the height map for them is downloaded (about 0.77 m per pixel).
+2. **Masks.** Nothing is planted on buildings, roads, railways or water (OpenStreetMap), on airports (`apt.dat` of every
+   enabled package), on buildings from `*_VFR` packages, or where simHeaven already has vegetation.
+3. **Detection.** Continuous canopy of 2,000 m² or more becomes a forest polygon. Narrower strips and low growth become
+   single trees. Plants 1.5–3 m high become shrubs.
+4. **Models.** The species is picked at random from those that fit the height.
+5. **Output.** The result is clipped to the border of Ukraine and saved as a DSF without exclusion zones, so that
+   simHeaven's forests stay visible.
 
-## Що потрібно для власної збірки
+## What you need to build it yourself
 
-- X-Plane 12 із Global Scenery для потрібних тайлів.
-- DSFTool зі складу [X-Plane Scenery Tools](https://developer.x-plane.com/tools/).
-- Python 3 (перевірено на 3.14, Windows 11).
-- Витяг OpenStreetMap: [ukraine-latest.osm.pbf](https://download.geofabrik.de/europe/ukraine-latest.osm.pbf).
-- Інтернет для карти крон і кордону України. Завантажене зберігається в кеші.
+- X-Plane 12 with Global Scenery for the tiles you want.
+- DSFTool from the [X-Plane Scenery Tools](https://developer.x-plane.com/tools/).
+- Python 3 (tested with 3.14 on Windows 11).
+- An OpenStreetMap extract: [ukraine-latest.osm.pbf](https://download.geofabrik.de/europe/ukraine-latest.osm.pbf).
+- Internet access for the canopy map and the border of Ukraine. Downloads are cached.
 
-## Встановлення інструмента
+The tool's messages are in Ukrainian.
+
+## Installing the tool
 
 ```powershell
 git clone https://github.com/501NotImplemented/ukraine-vegetation.git
@@ -53,7 +57,7 @@ cd ukraine-vegetation
 python -m pip install -r requirements.txt
 ```
 
-Створіть у корені файл `settings.local.json`. Git його ігнорує, тож ваші шляхи не потраплять у репозиторій:
+Create `settings.local.json` in the repository root. Git ignores it, so your paths never end up in the repository:
 
 ```json
 {
@@ -63,20 +67,21 @@ python -m pip install -r requirements.txt
 }
 ```
 
-| Ключ | Що це |
+| Key | Meaning |
 | --- | --- |
-| `xplane` | тека X-Plane 12 |
-| `dsftool` | шлях до DSFTool |
-| `data` | тека для завантажених даних, кешу й готових пакетів; сюди ж покладіть витяг `ukraine-*.osm.pbf` |
-| `package` | назва пакета, типово `Ukraine_Vegetation` |
-| `workers` | кількість робочих процесів, типово 4 |
-| `cpu_mask` | бітова маска ядер для черги (лише Windows), 0 — усі ядра |
+| `xplane` | X-Plane 12 folder |
+| `dsftool` | path to DSFTool |
+| `data` | folder for downloads, cache and finished packages; put the `ukraine-*.osm.pbf` extract here too |
+| `package` | package name, `Ukraine_Vegetation` by default |
+| `workers` | number of worker processes, 4 by default |
+| `cpu_mask` | bit mask of CPU cores for the batch queue (Windows only), 0 = all cores |
 
-Пороги висоти, площі й відстаней теж можна змінити в цьому файлі. Повний список — у [ukrveg/config.py](ukrveg/config.py).
+Height, area and spacing thresholds can be changed in the same file. The full list is in
+[ukrveg/config.py](ukrveg/config.py).
 
-## Використання
+## Usage
 
-Один тайл:
+One tile:
 
 ```powershell
 python -m ukrveg fetch --tile +49+024
@@ -84,44 +89,43 @@ python -m ukrveg build --tile +49+024
 python -m ukrveg verify --tile +49+024
 ```
 
-- `fetch` наперед завантажує карту крон. Крок необов'язковий: `build` сам дотягне те, чого бракує.
-- `build` збирає DSF у `<data>/packages/Ukraine_Vegetation`.
-- `verify` читає готовий DSF і звіряє його з векторними даними: чи немає дерев на будівлях, дорогах, воді, аеродромах,
-  поверх simHeaven або за межами України. Якщо щось не так, код виходу 1.
+- `fetch` downloads the canopy map in advance. This step is optional: `build` downloads whatever is missing.
+- `build` writes the DSF to `<data>/packages/Ukraine_Vegetation`.
+- `verify` reads the finished DSF back and compares it with the vector data: no trees on buildings, roads, water or
+  airports, on top of simHeaven, or outside Ukraine. The exit code is 1 if something is wrong.
 
-| Параметр | Що робить |
+| Option | What it does |
 | --- | --- |
-| `--tile +49+024` | один тайл |
-| `--region UA-46` | усі тайли області за кодом ISO 3166-2; `build` пропускає вже готові |
-| `--bbox захід,південь,схід,північ` | лише частина тайла, разом із `--tile` |
-| `--force` | перебудувати й готові тайли області |
-| `--out тека` | інша тека пакета |
-| `--settings файл` | інший файл налаштувань |
+| `--tile +49+024` | one tile |
+| `--region UA-46` | every tile of a region, by ISO 3166-2 code; `build` skips finished ones |
+| `--bbox west,south,east,north` | only part of a tile, together with `--tile` |
+| `--force` | rebuild the region's finished tiles too |
+| `--out folder` | another package folder |
+| `--settings file` | another settings file |
 
-Кілька областей поспіль або вся Україна, якщо не вказати жодної:
+Several regions in a row, or all of Ukraine if you name none:
 
 ```powershell
 python -m ukrveg.batch UA-46 UA-26
 ```
 
-Черга збирає й перевіряє кожен тайл, а потім **одразу копіює його в `Custom Scenery`**. Журнал пишеться в
-`<data>/batch.jsonl`; після повторного запуску вже готові тайли пропускаються.
+The queue builds and verifies each tile, then **copies it straight into `Custom Scenery`**. The log is
+`<data>/batch.jsonl`; when you run the queue again, finished tiles are skipped.
 
-Команди `build` і `verify` нічого не встановлюють: скопіюйте теку пакета в `Custom Scenery` самі. У `scenery_packs.ini`
-вона має стояти нижче аеропортів і вище ортофото та мешу.
+`build` and `verify` install nothing: copy the package folder into `Custom Scenery` yourself.
 
-## Тести
+## Tests
 
 ```powershell
 python -m pytest
 ```
 
-## Джерела даних
+## Data sources
 
-- **Дерева та кущі:** Version 2 High Resolution Canopy Height Maps (CHMv2), Meta and World Resources Institute, 2026.
-  Source imagery for CHM © 2016 Vantor. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Дані змінено: з карти
-  висот виділено ліси, окремі дерева й кущі.
-- **Будівлі, дороги, вода, межі:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
-- **Моделі рослин:** стандартна бібліотека X-Plane 12 (Laminar Research).
+- **Trees and shrubs:** Version 2 High Resolution Canopy Height Maps (CHMv2), Meta and World Resources Institute, 2026.
+  Source imagery for CHM © 2016 Vantor. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data was changed:
+  forests, single trees and shrubs were extracted from the height map.
+- **Buildings, roads, water, borders:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+- **Plant models:** the default X-Plane 12 library (Laminar Research).
 
-Під час збірки поруч із пакетом створюється `SOURCES.txt` із цими посиланнями. Якщо поширюєте пакет, залиште цей файл.
+Each build puts a `SOURCES.txt` with these credits next to the package. Keep that file if you share the package.
