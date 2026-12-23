@@ -1,4 +1,4 @@
-"""The border of Ukraine and its regions from OpenStreetMap; the tiles a region covers."""
+"""Borders of the country and its regions from OpenStreetMap; the tiles a region covers."""
 import math
 from pathlib import Path
 
@@ -17,11 +17,11 @@ def _path(code, data_dir):
     return Path(data_dir) / "regions" / f"{code}.json.gz"
 
 
-def extract(data_dir):
+def extract_borders(data_dir, extract):
     """Borders of all regions from the OSM extract; cached in the same form as an Overpass reply. -> codes"""
     pyogrio.set_gdal_config_options({"OSM_CONFIG_FILE": str(Path(__file__).with_name("osmconf_regions.ini")),
                                      "CPL_TMPDIR": str(data_dir), "OSM_MAX_TMPFILE_SIZE": "4000"})
-    meta, _, geoms, fields = pyogrio.raw.read(osm.source(data_dir), layer="multipolygons",
+    meta, _, geoms, fields = pyogrio.raw.read(osm.source(data_dir, extract), layer="multipolygons",
                                               where="admin_level = '4' AND \"ISO3166-2\" IS NOT NULL")
     codes = dict(zip(meta["fields"], fields))["ISO3166-2"]
     for code, geom in zip(codes, shapely.from_wkb(geoms)):
@@ -32,12 +32,12 @@ def extract(data_dir):
     return sorted(codes)
 
 
-def load(code, data_dir):
-    """code: UA or a region code (UA-46). -> polygon in degrees"""
+def load(code, data_dir, extract=None):
+    """code: a country (RO) or its region (RO-CJ), which also needs the name of the extract. -> polygon in degrees"""
     path = _path(code, data_dir)
     if not path.exists():
         if "-" in code:
-            extract(data_dir)
+            extract_borders(data_dir, extract)
         else:
             osm.write_part(path, osm.fetch(QUERY.format(code=code)))
     parts = [p for el in (osm.read_part(path) if path.exists() else []) if el["type"] == "relation"

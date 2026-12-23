@@ -1,18 +1,21 @@
-# ukraine vegetation: vegetation of Ukraine for X-Plane 12
+# World Vegetation for X-Plane 12
 
-A tool that builds an X-Plane 12 overlay with forests, single trees and shrubs where they really grow. Plant positions
-and heights come from the canopy height map by Meta and the World Resources Institute; the models come from the default
-X-Plane 12 library.
+Builds an X-Plane 12 overlay with forests, single trees and shrubs where they really grow, **for any country**. Plant
+positions and heights come from the global canopy height map by Meta and the World Resources Institute; the models come
+from the default X-Plane 12 library.
 
-The resulting package, `Ukraine_Vegetation`, adds to simHeaven X-WORLD Pro Europe and does not replace it: where simHeaven
-already has a forest or trees, no new ones are placed. The tool also works without simHeaven.
+The packages add to simHeaven X-WORLD and do not replace it: where simHeaven already has a forest or trees, no new ones
+are placed. The tool also works without simHeaven.
 
-The same method can be used for [other countries](#other-countries), such as Romania or Czechia, after small code changes.
+- **Just want the forests of Ukraine?** [Download the finished package](#finished-package-ukraine).
+- **Another country?** [Build it in a window](#build-your-own-country): choose the country and press Build.
 
-## Download the finished forests
+![The World Vegetation window](docs/window.png)
+
+## Finished package: Ukraine
 
 The finished package for all of Ukraine (111 tiles, about 990 million trees, 31 million shrubs and 1.1 million hectares of
-forest polygons) is in the [releases](https://github.com/501NotImplemented/ukraine-vegetation/releases/latest) as four
+forest polygons) is in the [releases](https://github.com/501NotImplemented/world-vegetation/releases/latest) as four
 archives. They take 4.3 GB together, 5.8 GB unpacked. They are not in git itself, because GitHub does not accept files
 over 100 MB there.
 
@@ -28,7 +31,7 @@ over 100 MB there.
 3. In `scenery_packs.ini`, put it below the airports and above orthophotos and meshes.
 
 The package was built with simHeaven X-WORLD Pro Europe installed, so it has no forests where simHeaven has its own.
-Without simHeaven those places stay empty. To fill them, build the package yourself as described below.
+Without simHeaven those places stay empty. To fill them, build the package yourself without simHeaven installed.
 
 ## How it works
 
@@ -38,32 +41,63 @@ Without simHeaven those places stay empty. To fill them, build the package yours
 3. **Detection.** Continuous canopy of 2,000 m² or more becomes a forest polygon. Narrower strips and low growth become
    single trees. Plants 1.5–3 m high become shrubs.
 4. **Models.** The species is picked at random from those that fit the height.
-5. **Output.** The result is clipped to the border of Ukraine and saved as a DSF without exclusion zones, so that
+5. **Output.** The result is clipped to the border of the country and saved as a DSF without exclusion zones, so that
    simHeaven's forests stay visible.
 
-## What you need to build it yourself
+## Build your own country
 
-- X-Plane 12 with Global Scenery for the tiles you want.
+You need:
+
+- X-Plane 12 with Global Scenery for the country.
 - DSFTool from the [X-Plane Scenery Tools](https://developer.x-plane.com/tools/).
 - Python 3 (tested with 3.14 on Windows 11).
-- An OpenStreetMap extract: [ukraine-latest.osm.pbf](https://download.geofabrik.de/europe/ukraine-latest.osm.pbf).
-- Internet access for the canopy map and the border of Ukraine. Downloads are cached.
+- Internet access and free disk space. All of Ukraine takes tens of gigabytes with its downloads and cache.
 
-## Installing the tool
+Get the tool:
 
 ```powershell
-git clone https://github.com/501NotImplemented/ukraine-vegetation.git
-cd ukraine-vegetation
+git clone https://github.com/501NotImplemented/world-vegetation.git
+cd world-vegetation
 python -m pip install -r requirements.txt
 ```
 
-Create `settings.local.json` in the repository root. Git ignores it, so your paths never end up in the repository:
+Open the window: double-click `WorldVegetation.bat`, or run `python -m worldveg.ui`.
+
+1. Check the folders. X-Plane is found by itself if its installer was used.
+2. Choose the country.
+3. To try it on a small part first, fill in **Area** with regions (`RO-CJ`) or tiles (`+46+023`). Empty means the whole
+   country.
+4. Press **Build**. The first run downloads the country's OpenStreetMap extract, up to several gigabytes for the largest
+   countries. A whole country can take many hours.
+
+Each tile is built, checked and copied into `Custom Scenery`, unless you turn installing off. You can press **Stop** at any
+time: finished tiles are kept, and Build continues from there.
+
+The package is named after the country, for example `Romania_Vegetation`. In `scenery_packs.ini`, put it below the airports
+and above orthophotos and meshes.
+
+### Good to know
+
+- **Countries.** The list has the 198 countries and territories for which [Geofabrik](https://download.geofabrik.de/) has
+  an OpenStreetMap extract. Ukraine has been built in full; for Romania, one border tile has been built and checked. The
+  others use the same data and code but have not been tried.
+- **Species.** The model set in [`worldveg/plants.py`](worldveg/plants.py) suits a temperate climate: mixed forests and
+  deciduous single trees. For spruce mountains, deserts or the tropics, choose other models there from the X-Plane library.
+- **Overseas territories.** A country's border may include them, but its extract may not, and then buildings and roads are
+  missing from the masks. For such countries, fill in Area.
+- **Regions** work where OpenStreetMap marks them as `admin_level=4` with an ISO 3166-2 code. Elsewhere, use tiles.
+
+## Command line
+
+The window saves its choices in `settings.local.json`, and the commands use the same file. Git ignores it, so your paths
+never end up in the repository:
 
 ```json
 {
   "xplane": "C:/X-Plane 12",
   "dsftool": "C:/xptools/tools/DSFTool.exe",
-  "data": "C:/ukraine-vegetation-data"
+  "data": "C:/world-vegetation-data",
+  "country": "RO"
 }
 ```
 
@@ -71,77 +105,38 @@ Create `settings.local.json` in the repository root. Git ignores it, so your pat
 | --- | --- |
 | `xplane` | X-Plane 12 folder |
 | `dsftool` | path to DSFTool |
-| `data` | folder for downloads, cache and finished packages; put the `ukraine-*.osm.pbf` extract here too |
-| `package` | package name, `Ukraine_Vegetation` by default |
+| `data` | folder for downloads, cache and finished packages; one folder can serve several countries |
+| `country` | ISO 3166-1 code, for example `RO` or `CZ` |
+| `package` | package name; made from the country's name by default |
 | `workers` | number of worker processes, 4 by default |
-| `cpu_mask` | bit mask of CPU cores for the batch queue (Windows only), 0 = all cores |
+| `cpu_mask` | bit mask of CPU cores for the queue (Windows only), 0 = all cores |
 
 Height, area and spacing thresholds can be changed in the same file. The full list is in
-[ukrveg/config.py](ukrveg/config.py).
+[worldveg/config.py](worldveg/config.py).
 
-## Usage
-
-One tile:
+The queue does the same as the Build button:
 
 ```powershell
-python -m ukrveg fetch --tile +49+024
-python -m ukrveg build --tile +49+024
-python -m ukrveg verify --tile +49+024
+python -m worldveg.batch
+python -m worldveg.batch RO-CJ +46+023 --no-install
 ```
 
-- `fetch` downloads the canopy map in advance. This step is optional: `build` downloads whatever is missing.
-- `build` writes the DSF to `<data>/packages/Ukraine_Vegetation`.
-- `verify` reads the finished DSF back and compares it with the vector data: no trees on buildings, roads, water or
-  airports, on top of simHeaven, or outside Ukraine. The exit code is 1 if something is wrong.
+The log is `<data>/batch_<country>.jsonl`. Single steps:
+
+| Command | What it does |
+| --- | --- |
+| `python -m worldveg download` | downloads the country's OpenStreetMap extract |
+| `python -m worldveg fetch --tile +46+023` | downloads the canopy map in advance; optional, `build` downloads what is missing |
+| `python -m worldveg build --tile +46+023` | writes the DSF to `<data>/packages/<package>` |
+| `python -m worldveg verify --tile +46+023` | reads the DSF back and looks for trees on buildings, roads, water, airports, over simHeaven or abroad; exit code 1 if there are any |
 
 | Option | What it does |
 | --- | --- |
-| `--tile +49+024` | one tile |
-| `--region UA-46` | every tile of a region, by ISO 3166-2 code; `build` skips finished ones |
+| `--region RO-CJ` | every tile of a region instead of one tile; `build` skips finished ones |
 | `--bbox west,south,east,north` | only part of a tile, together with `--tile` |
 | `--force` | rebuild the region's finished tiles too |
 | `--out folder` | another package folder |
 | `--settings file` | another settings file |
-
-Several regions in a row, or all of Ukraine if you name none:
-
-```powershell
-python -m ukrveg.batch UA-46 UA-26
-```
-
-The queue builds and verifies each tile, then **copies it straight into `Custom Scenery`**. The log is
-`<data>/batch.jsonl`; when you run the queue again, finished tiles are skipped.
-
-`build` and `verify` install nothing: copy the package folder into `Custom Scenery` yourself.
-
-## Other countries
-
-The method is not tied to Ukraine. The canopy height map is global, OpenStreetMap has borders and buildings for every
-country, and the models come with X-Plane. For Romania and Czechia we checked that the tool gets the border (49 and 21
-tiles) and that the canopy map covers them. No forests have been built for them yet.
-
-Settings alone are not enough for now, because Ukraine is written into the code in three places. To build another country,
-for example Romania:
-
-1. **Border.** In [`ukrveg/__main__.py`](ukrveg/__main__.py), change `region.load("UA", ...)` to the country's
-   ISO 3166-1 code: `"RO"` for Romania, `"CZ"` for Czechia.
-2. **OpenStreetMap extract.** Download the country's `.osm.pbf` file from [Geofabrik](https://download.geofabrik.de/). In
-   [`ukrveg/osm.py`](ukrveg/osm.py), change the name pattern `ukraine-*.osm.pbf` in `source()` to match it, for example
-   `romania-*.osm.pbf`.
-3. **Region list.** Name the regions when you start the queue: `python -m ukrveg.batch RO-CJ RO-BV`. To build the whole
-   country with no arguments, replace the codes in `ORDER` in [`ukrveg/batch.py`](ukrveg/batch.py).
-4. **Settings.** In `settings.local.json`, set a new `data` folder and a new `package` name, for example
-   `Romania_Vegetation`. The separate data folder matters: tiles on a shared border have the same names, so with the old
-   folder the queue would treat them as finished.
-
-Also keep in mind:
-
-- **Species.** The model set in [`ukrveg/plants.py`](ukrveg/plants.py) suits Ukraine: mixed temperate forests and deciduous
-  single trees. For mountains with spruce, or for a southern climate, choose other models from the X-Plane library.
-- **`--region`.** It works where OpenStreetMap marks the regions as `admin_level=4` with an ISO 3166-2 code. Romania and
-  Czechia do. Elsewhere, build by `--tile`.
-- **simHeaven outside Europe.** The package names in [`ukrveg/scenery.py`](ukrveg/scenery.py) are for X-WORLD Pro Europe.
-  For other continents, change `SIMHEAVEN`.
 
 ## Tests
 

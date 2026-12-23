@@ -3,7 +3,7 @@ import re
 import numpy as np
 import pytest
 
-from ukrveg import config, plants
+from worldveg import config, plants
 
 
 def test_model_fits_height():

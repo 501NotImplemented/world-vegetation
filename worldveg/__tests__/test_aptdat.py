@@ -1,6 +1,6 @@
 from shapely.geometry import Point, Polygon
 
-from ukrveg import aptdat
+from worldveg import aptdat
 
 BBOX = (24.0, 49.0, 25.0, 50.0)
 LINES = """1 100 0 0 XTST Test

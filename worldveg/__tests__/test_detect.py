@@ -3,8 +3,8 @@ import pytest
 from scipy.spatial import cKDTree
 from shapely.geometry import Point
 
-from ukrveg import detect
-from ukrveg.config import Settings
+from worldveg import detect
+from worldveg.config import Settings
 
 MPP = 0.77
 S = Settings()

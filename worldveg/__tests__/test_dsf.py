@@ -2,7 +2,7 @@ import shutil
 
 import pytest
 
-from ukrveg import config, dsf
+from worldveg import config, dsf
 
 TREES = dsf.Polygon("lib/a.for", 767, [[(24.1, 49.2, 12), (24.2, 49.3, 7)]])
 WOOD = dsf.Polygon("lib/b.for", 255, [[(24.1, 49.1), (24.2, 49.1), (24.2, 49.2)],

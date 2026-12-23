@@ -1,4 +1,4 @@
-"""Vegetation of Ukraine for X-Plane 12."""
+"""Real vegetation for X-Plane 12, for any country."""
 import os
 
 # Processes provide the parallelism; without this each one also starts a thread per core. Must come before importing numpy.

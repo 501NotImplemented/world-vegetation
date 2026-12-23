@@ -1,8 +1,8 @@
 import numpy as np
 
-from ukrveg.config import Settings
-from ukrveg.geo import Cell, to_lonlat, to_px
-from ukrveg.masks import Layer, World
+from worldveg.config import Settings
+from worldveg.geo import Cell, to_lonlat, to_px
+from worldveg.masks import Layer, World
 
 
 def test_masks_put_features_where_they_belong():

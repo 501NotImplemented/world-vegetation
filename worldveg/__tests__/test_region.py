@@ -1,6 +1,6 @@
 from shapely.geometry import box
 
-from ukrveg import region
+from worldveg import region
 
 
 def test_tiles_touching_region():

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from ukrveg import geo
+from worldveg import geo
 
 
 def test_roundtrip():

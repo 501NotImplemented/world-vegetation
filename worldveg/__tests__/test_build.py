@@ -2,8 +2,8 @@ import numpy as np
 import shapely
 from shapely.geometry import box
 
-from ukrveg import build, plants
-from ukrveg.geo import Cell
+from worldveg import build, plants
+from worldveg.geo import Cell
 
 
 def test_keep_inside_cuts_at_region_border():

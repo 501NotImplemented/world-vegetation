@@ -1,6 +1,6 @@
 """Buildings, roads, railways and water from OpenStreetMap. Needed only for the mask: where trees cannot be.
 
-The data comes from the Geofabrik extract (<data>/ukraine-*.osm.pbf), converted once to FlatGeobuf with a spatial
+The data comes from the Geofabrik extract (<data>/<country>-*.osm.pbf), converted once to FlatGeobuf with a spatial
 index. Overpass is used only for the border of the area."""
 import gzip
 import json
@@ -15,10 +15,11 @@ import shapely
 from shapely.geometry import LineString, Polygon
 from shapely.ops import polygonize, unary_union
 
+from . import countries
+
 SERVERS = ("https://overpass-api.de/api/interpreter",
            "https://overpass.private.coffee/api/interpreter",
            "https://overpass.kumi.systems/api/interpreter")
-EXTRACT = "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf"
 RAILS = ("rail", "tram", "light_rail")
 LAYERS = {
     "polygons": ("multipolygons", "MultiPolygon",
@@ -37,7 +38,7 @@ RAIL_HALF_WIDTH = 3.5
 
 def _post(url, query):
     req = urllib.request.Request(url, urllib.parse.urlencode({"data": query}).encode(),
-                                 {"User-Agent": "ukrveg/0.1", "Accept-Encoding": "gzip"})
+                                 {"User-Agent": "worldveg", "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(req, timeout=200) as r:
         raw = r.read()
         if r.headers.get("Content-Encoding") == "gzip":
@@ -73,16 +74,15 @@ def write_part(path, els):
     os.replace(tmp, path)
 
 
-def source(data_dir):
-    found = sorted(Path(data_dir).glob("ukraine-*.osm.pbf"))
-    if not found:
-        raise FileNotFoundError(f"Put the OSM extract into {data_dir}: {EXTRACT}")
-    return found[-1]
+def source(data_dir, extract):
+    if path := countries.local(extract, data_dir):
+        return path
+    raise FileNotFoundError(f"No OSM extract {extract}-*.osm.pbf in {data_dir}: run python -m worldveg download")
 
 
-def prepare(data_dir):
+def prepare(data_dir, extract):
     """PBF extract -> two FlatGeobuf files; not repeated. -> {layer: path}"""
-    pbf = source(data_dir)
+    pbf = source(data_dir, extract)
     folder = Path(data_dir) / "osm"
     folder.mkdir(parents=True, exist_ok=True)
     out = {k: folder / f"{pbf.name.split('.')[0]}_{k}.fgb" for k in LAYERS}
@@ -119,9 +119,9 @@ def road_half_width(highway, railway, tunnel):
     return RAIL_HALF_WIDTH if railway in RAILS else None
 
 
-def load(bbox, data_dir):
+def load(bbox, data_dir, extract):
     """-> (polygons [(kind, rings)], lines [(points, half width)])"""
-    files = prepare(data_dir)
+    files = prepare(data_dir, extract)
     polys, lines = [], []
     geoms, (building,) = _read(files["polygons"], bbox, ["building"])
     for g, b in zip(geoms, building):

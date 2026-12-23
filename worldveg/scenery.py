@@ -5,8 +5,7 @@ from pathlib import Path
 
 from . import dsf
 
-SIMHEAVEN = ("simHeaven_X-WORLD-Pro_Europe-06-extras1", "simHeaven_X-WORLD-Pro_Europe-07-extras2",
-             "simHeaven_X-WORLD-Pro_Europe-10-forests")
+SIMHEAVEN = ("extras1", "extras2", "forests")      # layers with vegetation, whatever the continent
 HEDGES = ("hedge_",)
 GLOBAL = Path("Global Scenery") / "X-Plane 12 Global Scenery"
 
@@ -23,8 +22,9 @@ def simheaven(settings, lat, lon):
     """-> (polygons [rings], lines [points], single trees [(lon, lat)]).
     If a simHeaven package lacks the tile, simHeaven plants nothing there."""
     areas, lines, points = [], [], []
-    for pack in SIMHEAVEN:
-        path = settings.custom_scenery / pack / dsf.tile_path(lat, lon)
+    packs = [p for layer in SIMHEAVEN for p in sorted(settings.custom_scenery.glob(f"simHeaven_X-WORLD*-{layer}"))]
+    for pack in packs:
+        path = pack / dsf.tile_path(lat, lon)
         if not path.exists():
             continue
         for p in dsf.read(path, settings.dsftool, settings.data_dir).polygons:

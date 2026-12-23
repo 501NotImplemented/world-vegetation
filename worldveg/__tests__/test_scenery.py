@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from ukrveg import scenery
+from worldveg import scenery
 
 
 def test_footprint_follows_heading():

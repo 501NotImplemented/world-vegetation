@@ -1,6 +1,7 @@
-"""python -m ukrveg fetch|build|verify (--tile +49+024 | --region UA-46) [--bbox west,south,east,north] [--out folder]
+"""python -m worldveg download|fetch|build|verify [--tile +49+024 | --region RO-CJ] [--bbox west,south,east,north]
 
---region processes every tile the region touches. A tile is always built whole, within the border of Ukraine,
+The country comes from the settings; download gets its OpenStreetMap extract.
+--region processes every tile the region touches. A tile is always built whole, within the border of the country,
 so a neighbouring region does not rebuild finished tiles (build skips them unless --force is given)."""
 import argparse
 import json
@@ -8,35 +9,42 @@ import re
 import sys
 from pathlib import Path
 
-from . import chm, config, dsf, region, scenery
+from . import chm, config, countries, dsf, region, scenery
 from .build import build, low_priority
 
 
 def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(prog="ukrveg")
-    ap.add_argument("command", choices=["fetch", "build", "verify"])
+    ap = argparse.ArgumentParser(prog="worldveg")
+    ap.add_argument("command", choices=["download", "fetch", "build", "verify"])
     ap.add_argument("--tile")
-    ap.add_argument("--region", help="ISO 3166-2 code, for example UA-46")
+    ap.add_argument("--region", help="ISO 3166-2 code, for example RO-CJ, or the country code for all its tiles")
     ap.add_argument("--bbox")
     ap.add_argument("--force", action="store_true", help="rebuild finished tiles")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--settings")
     a = ap.parse_args(argv)
-    if not (a.tile or a.region):
+    if a.command != "download" and not (a.tile or a.region):
         ap.error("--tile or --region is required")
     if a.bbox and not a.tile:
         ap.error("--bbox only works together with --tile")
     s = config.load(a.settings)
-    area = region.load("UA", s.data_dir)
+    if not s.country:
+        ap.error('set "country" in the settings, for example "RO"')
+    if a.command == "download":
+        print(countries.download(s.country, s.data_dir))
+        return 0
+    if a.region and a.region.split("-")[0] != s.country:
+        ap.error(f"--region {a.region} is not in {s.country}, the country in the settings")
+    area = region.load(s.country, s.data_dir)
     if a.tile:
         m = re.fullmatch(r"([+-]\d{2})([+-]\d{3})", a.tile)
         if not m:
             ap.error("a tile looks like +49+024")
         tiles = [(int(m[1]), int(m[2]))]
     else:
-        tiles = region.tiles(region.load(a.region, s.data_dir))
-    out = a.out or s.data_dir / "packages" / s.package
+        tiles = region.tiles(region.load(a.region, s.data_dir, s.extract))
+    out = a.out or s.data_dir / "packages" / s.package_name
     low_priority()
     code = 0
     for lat, lon in tiles:

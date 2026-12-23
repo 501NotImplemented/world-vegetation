@@ -41,7 +41,7 @@ def verify(s, lat, lon, bbox, out_dir, area=None):
     pts = np.array([q for p in d.polygons if p.fill == dsf.POINT for r in p.rings for q in r], float).reshape(-1, 3)
     forests = _polys([[q[:2] for q in r] for r in p.rings] for p in d.polygons if p.fill == dsf.AREA)
     areas, _, sh_points = scenery.simheaven(s, lat, lon)
-    polys, roads = osm.load(bbox, s.data_dir)
+    polys, roads = osm.load(bbox, s.data_dir, s.extract)
     vfr, _ = scenery.vfr_buildings(s, lat, lon)
     sh = _polys(areas)
     fi, si = STRtree(sh).query(forests, predicate="intersects") if sh and forests else ([], [])

@@ -1,6 +1,6 @@
 from shapely.geometry import Point
 
-from ukrveg import osm
+from worldveg import osm
 
 XML = """<?xml version="1.0"?><osm version="0.6">
 <node id="1" lat="49.0" lon="24.0" version="1"/><node id="2" lat="49.0" lon="24.9" version="1"/>
@@ -25,14 +25,14 @@ XML = """<?xml version="1.0"?><osm version="0.6">
 
 def test_extract_keeps_only_what_blocks_trees(tmp_path, monkeypatch):
     (tmp_path / "ukraine-1.osm.pbf").write_text(XML, encoding="utf-8")      # the driver detects the format from the content
-    polys, lines = osm.load((24, 49, 25, 50), tmp_path)
+    polys, lines = osm.load((24, 49, 25, 50), tmp_path, "ukraine")
     assert sorted(k for k, _ in polys) == ["building", "water"]
     assert sorted(w for _, w in lines) == [2.5, 3.5, 6]
     rings = next(r for k, r in polys if k == "water")
     from shapely.geometry import Polygon
     lake = Polygon(rings[0], rings[1:])
     assert lake.contains(Point(24.1, 49.1)) and not lake.contains(Point(24.45, 49.45))
-    assert osm.load((10, 10, 11, 11), tmp_path) == ([], [])
+    assert osm.load((10, 10, 11, 11), tmp_path, "ukraine") == ([], [])
 
 
 def test_broken_geometry_is_skipped(monkeypatch):

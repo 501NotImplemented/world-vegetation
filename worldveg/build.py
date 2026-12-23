@@ -22,7 +22,7 @@ Source imagery for CHM (c) 2016 Vantor. CC BY 4.0, https://creativecommons.org/l
 The data was changed: forests, single trees and shrubs were extracted from the height map.
 Buildings, roads and water for the masks: (c) OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright
 Plant models: the default X-Plane 12 library (Laminar Research).
-The package adds to simHeaven X-WORLD Pro Europe and does not replace it.
+The package adds to simHeaven X-WORLD and does not replace it.
 """
 _W = _S = None
 
@@ -32,7 +32,7 @@ def load_world(s, lat, lon, bbox):
     vfr, missing = scenery.vfr_buildings(s, lat, lon)
     if missing:
         print(f"Warning: {len(missing)} VFR models not found: {', '.join(missing[:5])}")
-    polys, roads = osm.load(bbox, s.data_dir)
+    polys, roads = osm.load(bbox, s.data_dir, s.extract)
     airports = aptdat.airport_rings(s.xplane, bbox, s.data_dir)
     print(f"simHeaven: {len(areas)} polygons, {len(points)} trees; OSM: {len(polys)} polygons, {len(roads)} lines; "
           f"VFR: {len(vfr)} buildings; airports: {len(airports)} outlines", flush=True)

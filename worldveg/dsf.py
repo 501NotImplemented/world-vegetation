@@ -87,7 +87,7 @@ def text_lines(lat, lon, polygons):
     """An overlay without any sim/exclude_*: otherwise simHeaven's forests would disappear."""
     defs = {n: i for i, n in enumerate(sorted({p.name for p in polygons}))}
     out = ["A", "800", "DSF2TEXT", "",
-           "PROPERTY sim/planet earth", "PROPERTY sim/overlay 1", "PROPERTY sim/creation_agent ukrveg",
+           "PROPERTY sim/planet earth", "PROPERTY sim/overlay 1", "PROPERTY sim/creation_agent worldveg",
            f"PROPERTY sim/west {lon}", f"PROPERTY sim/east {lon + 1}",
            f"PROPERTY sim/north {lat + 1}", f"PROPERTY sim/south {lat}", ""]
     out += [f"POLYGON_DEF {n}" for n in defs]

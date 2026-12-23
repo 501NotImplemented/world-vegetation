@@ -1,4 +1,4 @@
-"""Pixel grid of the canopy map: Web Mercator, zoom 17 (~0.77 m at Ukraine's latitudes)."""
+"""Pixel grid of the canopy map: Web Mercator, zoom 17 (1.19 m at the equator, ~0.77 m at 50 degrees)."""
 import math
 from dataclasses import dataclass
 

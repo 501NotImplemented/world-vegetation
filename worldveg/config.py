@@ -3,6 +3,8 @@ import json
 from dataclasses import dataclass, fields
 from pathlib import Path
 
+from . import countries
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -11,7 +13,8 @@ class Settings:
     xplane: str = ""
     dsftool: str = ""
     data: str = ""
-    package: str = "Ukraine_Vegetation"
+    country: str = ""               # ISO 3166-1 code, for example RO; vegetation is clipped to its border
+    package: str = ""               # empty: made from the country's name, for example Romania_Vegetation
     workers: int = 4                # worker processes
     cpu_mask: int = 0               # cores for the queue (bit = logical core), 0 = all
 
@@ -37,6 +40,23 @@ class Settings:
     building_buffer: float = 1.5
     water_buffer: float = 2.0       # m; anything less is lost in rounding to a pixel
 
+    def __post_init__(self):
+        self.country = self.country.upper()
+
+    @property
+    def extract(self) -> str:
+        """Name of the country's OSM extract: <data>/<extract>-*.osm.pbf"""
+        return countries.find(self.country)[1]
+
+    @property
+    def package_name(self) -> str:
+        return self.package or f"{self.extract.replace('-', '_').title()}_Vegetation"
+
+    @property
+    def batch_log(self) -> Path:
+        """Per country: tiles on a shared border have the same names."""
+        return self.data_dir / f"batch_{self.country}.jsonl"
+
     @property
     def custom_scenery(self) -> Path:
         return Path(self.xplane) / "Custom Scenery"
@@ -46,8 +66,11 @@ class Settings:
         return Path(self.data)
 
 
+LOCAL = ROOT / "settings.local.json"
+
+
 def load(path=None) -> Settings:
-    path = Path(path) if path else ROOT / "settings.local.json"
+    path = Path(path) if path else LOCAL
     raw = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     unknown = set(raw) - {f.name for f in fields(Settings)}
     if unknown:
