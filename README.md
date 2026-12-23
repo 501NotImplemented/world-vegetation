@@ -1,4 +1,4 @@
-# ukrveg: vegetation of Ukraine for X-Plane 12
+# ukraine vegetation: vegetation of Ukraine for X-Plane 12
 
 A tool that builds an X-Plane 12 overlay with forests, single trees and shrubs where they really grow. Plant positions
 and heights come from the canopy height map by Meta and the World Resources Institute; the models come from the default
