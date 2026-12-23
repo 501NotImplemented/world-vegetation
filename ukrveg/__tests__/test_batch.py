@@ -32,10 +32,10 @@ def test_installs_only_verified_tiles_and_resumes(tmp_path, monkeypatch):
 
 def test_sea_tile_is_skipped_with_reason(tmp_path, monkeypatch):
     s = SimpleNamespace(data_dir=tmp_path)
-    monkeypatch.setattr(batch, "step", lambda *a: pytest.fail("тайл без суші не збираємо"))
+    monkeypatch.setattr(batch, "step", lambda *a: pytest.fail("a tile without land is not built"))
     monkeypatch.setattr(batch.region, "load", lambda code, d: box(36.1, 44.1, 36.9, 44.9))
-    monkeypatch.setattr(batch.scenery, "no_land", lambda s, lat, lon: "суші немає")
+    monkeypatch.setattr(batch.scenery, "no_land", lambda s, lat, lon: "no land")
     assert batch.run(s, ["A"]) == []
     row = json.loads((tmp_path / "batch.jsonl").read_text(encoding="utf-8"))
-    assert row == dict(tile="+44+036", region="A", ok=True, skipped="суші немає")
+    assert row == dict(tile="+44+036", region="A", ok=True, skipped="no land")
     assert batch.finished(tmp_path / "batch.jsonl") == {"+44+036"}

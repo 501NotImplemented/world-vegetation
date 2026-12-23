@@ -1,4 +1,4 @@
-"""Карта висоти крон Meta/WRI v2 (CC BY 4.0): читання вікон з AWS із кешем на диску."""
+"""Meta/WRI canopy height map v2 (CC BY 4.0): reads windows from AWS, with a disk cache."""
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -33,11 +33,11 @@ def _read_remote(cell: Cell):
                 except rasterio.RasterioIOError as ex:
                     if "404" not in str(ex):
                         raise
-                    print(f"Увага: карта крон не має файлу {name}", flush=True)     # море; на суші це прогалина
+                    print(f"Warning: the canopy map has no file {name}", flush=True)     # sea; on land this is a gap
                     continue
                 with src:
                     if src.width != FILE_PX or src.height != FILE_PX:
-                        raise ValueError(f"Неочікуваний розмір файлу карти: {src.width}x{src.height}")
+                        raise ValueError(f"Unexpected map file size: {src.width}x{src.height}")
                     part = src.read(1, window=Window(x0 - fx, y0 - fy, x1 - x0, y1 - y0))
                     if src.nodata is not None:
                         part = np.where(part == src.nodata, 0, part)
@@ -62,9 +62,9 @@ def read(cell: Cell, data_dir: Path):
 
 
 def prefetch(cells, data_dir, threads=12):
-    """Завантажує бракуючі клітинки в кеш. -> [(клітинка, помилка)]"""
+    """Downloads missing cells into the cache. -> [(cell, error)]"""
     todo = [c for c in cells if not cache_path(c, data_dir).exists()]
-    print(f"Карта крон: {len(cells)} клітинок, завантажити {len(todo)}", flush=True)
+    print(f"Canopy map: {len(cells)} cells, to download: {len(todo)}", flush=True)
     failed, t0 = [], time.time()
     with ThreadPoolExecutor(threads) as ex:
         jobs = {ex.submit(read, c, data_dir): c for c in todo}
@@ -72,5 +72,5 @@ def prefetch(cells, data_dir, threads=12):
             if j.exception():
                 failed.append((jobs[j], str(j.exception())[:200]))
             if i % 200 == 0 or i == len(todo):
-                print(f"  крони {i}/{len(todo)}  {time.time() - t0:.0f} с, помилок {len(failed)}", flush=True)
+                print(f"  canopy {i}/{len(todo)}  {time.time() - t0:.0f} s, errors: {len(failed)}", flush=True)
     return failed

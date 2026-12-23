@@ -1,4 +1,4 @@
-"""Перетворення карти крон на ліси, окремі дерева й кущі в межах однієї клітинки."""
+"""Turns the canopy map into forests, single trees and shrubs within one cell."""
 from dataclasses import dataclass, field
 
 import cv2
@@ -18,7 +18,7 @@ def blur(a, sigma_px):
 
 
 def peaks(a, win):
-    """Точки, що дорівнюють максимуму у квадраті win x win."""
+    """Points equal to the maximum of the win x win square."""
     return a == cv2.dilate(a, np.ones((win, win), np.uint8))
 
 
@@ -31,13 +31,13 @@ def components_at_least(mask, min_px):
 
 @dataclass
 class Found:
-    forests: list = field(default_factory=list)                        # shapely у пікселях клітинки
-    trees: np.ndarray = field(default_factory=lambda: np.zeros((0, 3)))   # x, y, висота
+    forests: list = field(default_factory=list)                        # shapely, in cell pixels
+    trees: np.ndarray = field(default_factory=lambda: np.zeros((0, 3)))   # x, y, height
     shrubs: np.ndarray = field(default_factory=lambda: np.zeros((0, 3)))
 
 
 def smooth_heights(h, canopy, mpp, sigma_m):
-    """Згладжена висота верхівок за сусідами: окремі значення карти ненадійні."""
+    """Tree top height smoothed over the neighbours: single map values are unreliable."""
     top = cv2.dilate(np.where(canopy, h, 0).astype(np.float32), disc(3 / mpp))
     w = canopy.astype(np.float32)
     s = sigma_m / mpp
@@ -51,7 +51,7 @@ def forest_mask(h, canopy, mpp, s):
     thick = cv2.morphologyEx(padded, cv2.MORPH_OPEN, k)[p:-p, p:-p]
     out = components_at_least(thick, s.forest_min_area / mpp ** 2)
     n, lab = cv2.connectedComponents(out.astype(np.uint8), connectivity=8)
-    if n > 1:                                         # низькі зарості лишаємо окремим деревам
+    if n > 1:                                         # low growth is left to single trees
         cnt = np.bincount(lab.ravel(), minlength=n)
         mean = np.bincount(lab.ravel(), weights=h.ravel().astype(float), minlength=n) / np.maximum(cnt, 1)
         ok = mean >= s.forest_min_h
@@ -69,10 +69,10 @@ def polygons(mask, mpp, min_area):
 
 
 def place_trees(h, hs, canopy, mpp, s, rng):
-    """Спершу вершини крон, далі заповнення проміжків у суцільній кроні."""
+    """Crown tops first, then the gaps in continuous canopy."""
     if not canopy.any():
         return np.zeros((0, 3))
-    noise = rng.random(h.shape, np.float32) * 1e-3               # щоб не було рівних значень
+    noise = rng.random(h.shape, np.float32) * 1e-3               # so that no values are equal
     soft = blur(h, 1.2 / mpp) + noise
     spacing = np.clip(0.4 * hs, s.min_spacing, s.max_spacing)
     win = 2 * int(round(s.min_spacing / mpp / 2)) + 1
@@ -118,7 +118,7 @@ def place_shrubs(h, canopy, free, mpp, s, rng):
 
 
 def detect(h, existing, forbidden, near_points, mpp, s, seed) -> Found:
-    """existing: наявна рослинність; forbidden: будівлі, дороги, вода, аеродроми; near_points: біля точкових дерев."""
+    """existing: vegetation already there; forbidden: buildings, roads, water, airports; near_points: near single trees."""
     rng = np.random.default_rng(seed)
     canopy = h >= s.tree_min_h
     free = ~(existing | forbidden)
@@ -133,7 +133,7 @@ def detect(h, existing, forbidden, near_points, mpp, s, seed) -> Found:
 
 
 def thin(points, min_dist):
-    """Прибирає пари, ближчі за min_dist (можливі на межах клітинок)."""
+    """Removes pairs closer than min_dist (possible at cell borders)."""
     if len(points) < 2:
         return points
     pairs = cKDTree(points[:, :2]).query_pairs(min_dist, output_type="ndarray")

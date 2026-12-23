@@ -32,7 +32,7 @@ def test_lone_tree_is_one_tree():
 
 def test_narrow_belt_becomes_continuous_row_of_trees():
     h = field()
-    h[195:208, 20:380] = 12                       # смуга 10 м завширшки
+    h[195:208, 20:380] = 12                       # a strip 10 m wide
     f = run(h)
     assert not f.forests
     xs = np.sort(f.trees[:, 0]) * MPP
@@ -48,7 +48,7 @@ def test_wide_wood_becomes_polygon_and_low_thicket_does_not():
     assert f.forests[0].area * MPP ** 2 == pytest.approx((100 * MPP) ** 2, rel=0.1)
     wood = f.forests[0].buffer(-1)
     assert not any(wood.contains(Point(x, y)) for x, y in f.trees[:, :2])
-    assert (f.trees[:, 1] > 240).mean() > 0.9         # решта: кути лісу, куди не дістає полігон
+    assert (f.trees[:, 1] > 240).mean() > 0.9         # the rest: forest corners the polygon does not reach
 
 
 def test_nothing_on_existing_or_forbidden_ground():

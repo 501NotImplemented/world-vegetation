@@ -21,7 +21,7 @@ LINES = """1 100 0 0 XTST Test
 
 def test_boundary_runway_and_pad():
     rings = aptdat.parse(LINES, BBOX)
-    assert len(rings) == 3                       # рульова доріжка й далекий майданчик не рахуються
+    assert len(rings) == 3                       # the taxiway and the far helipad do not count
     strip, border, pad = (Polygon(r) for r in rings)
     assert strip.contains(Point(24.505, 49.5003)) and not strip.contains(Point(24.505, 49.5005))
     assert border.contains(Point(24.5, 49.5))

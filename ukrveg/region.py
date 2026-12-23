@@ -1,4 +1,4 @@
-"""Кордон України та межі областей з OpenStreetMap; тайли, які займає область."""
+"""The border of Ukraine and its regions from OpenStreetMap; the tiles a region covers."""
 import math
 from pathlib import Path
 
@@ -18,7 +18,7 @@ def _path(code, data_dir):
 
 
 def extract(data_dir):
-    """Межі всіх областей із витягу OSM; у кеші той самий вигляд, що й у відповіді Overpass. -> коди"""
+    """Borders of all regions from the OSM extract; cached in the same form as an Overpass reply. -> codes"""
     pyogrio.set_gdal_config_options({"OSM_CONFIG_FILE": str(Path(__file__).with_name("osmconf_regions.ini")),
                                      "CPL_TMPDIR": str(data_dir), "OSM_MAX_TMPFILE_SIZE": "4000"})
     meta, _, geoms, fields = pyogrio.raw.read(osm.source(data_dir), layer="multipolygons",
@@ -33,7 +33,7 @@ def extract(data_dir):
 
 
 def load(code, data_dir):
-    """code: UA або код області (UA-46). -> багатокутник у градусах"""
+    """code: UA or a region code (UA-46). -> polygon in degrees"""
     path = _path(code, data_dir)
     if not path.exists():
         if "-" in code:
@@ -43,7 +43,7 @@ def load(code, data_dir):
     parts = [p for el in (osm.read_part(path) if path.exists() else []) if el["type"] == "relation"
              for p in osm.relation_polygons(el)]
     if not parts:
-        raise ValueError(f"OSM не має межі для {code}")
+        raise ValueError(f"OSM has no border for {code}")
     return shapely.union_all(parts)
 
 
@@ -52,14 +52,14 @@ def to_pixels(geom):
 
 
 def tiles(geom):
-    """-> [(широта, довгота)] тайлів, яких торкається область"""
+    """-> [(latitude, longitude)] of the tiles the region touches"""
     w, s, e, n = geom.bounds
     return [(lat, lon) for lat in range(math.floor(s), math.ceil(n)) for lon in range(math.floor(w), math.ceil(e))
             if geom.intersection(box(lon, lat, lon + 1, lat + 1)).area > 1e-7]
 
 
 def cells(bbox, geom, size, margin):
-    """Клітинки bbox, ядро яких торкається області."""
+    """Cells of the bbox whose core touches the region."""
     px = to_pixels(geom)
     shapely.prepare(px)
     return [c for c in cells_for(bbox, size, margin)

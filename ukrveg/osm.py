@@ -1,7 +1,7 @@
-"""Будівлі, дороги, колії та вода з OpenStreetMap. Потрібні лише для маски: де дерев бути не може.
+"""Buildings, roads, railways and water from OpenStreetMap. Needed only for the mask: where trees cannot be.
 
-Дані беремо з витягу Geofabrik (<дані>/ukraine-*.osm.pbf), який один раз переводимо у FlatGeobuf із просторовим
-індексом. Overpass лишився тільки для межі області."""
+The data comes from the Geofabrik extract (<data>/ukraine-*.osm.pbf), converted once to FlatGeobuf with a spatial
+index. Overpass is used only for the border of the area."""
 import gzip
 import json
 import os
@@ -27,7 +27,7 @@ LAYERS = {
               f"highway IS NOT NULL OR railway IN {RAILS}"),
 }
 
-# половина ширини проїзної частини, м
+# half the carriageway width, m
 ROAD_HALF_WIDTH = {"motorway": 8, "trunk": 8, "primary": 6, "secondary": 5, "tertiary": 4.5,
                    "unclassified": 3.5, "residential": 3.5, "living_street": 3, "service": 2.5,
                    "track": 2, "footway": 1, "path": 1, "cycleway": 1.5, "pedestrian": 2, "steps": 1}
@@ -57,7 +57,7 @@ def fetch(query, rounds=6):
             except Exception as ex:
                 errors.append(f"{urllib.parse.urlsplit(url).hostname}: {str(ex)[:100]}")
         time.sleep(10 * (i + 1))
-    raise RuntimeError("OSM недоступний: " + "; ".join(errors[-3:]))
+    raise RuntimeError("OSM is unavailable: " + "; ".join(errors[-3:]))
 
 
 def read_part(path):
@@ -76,12 +76,12 @@ def write_part(path, els):
 def source(data_dir):
     found = sorted(Path(data_dir).glob("ukraine-*.osm.pbf"))
     if not found:
-        raise FileNotFoundError(f"Покладіть витяг OSM у {data_dir}: {EXTRACT}")
+        raise FileNotFoundError(f"Put the OSM extract into {data_dir}: {EXTRACT}")
     return found[-1]
 
 
 def prepare(data_dir):
-    """Витяг PBF -> два файли FlatGeobuf; повторно не робить. -> {шар: шлях}"""
+    """PBF extract -> two FlatGeobuf files; not repeated. -> {layer: path}"""
     pbf = source(data_dir)
     folder = Path(data_dir) / "osm"
     folder.mkdir(parents=True, exist_ok=True)
@@ -98,20 +98,20 @@ def prepare(data_dir):
             pyogrio.write_arrow(stream, tmp, driver="FlatGeobuf", geometry_type=geometry, crs=meta["crs"],
                                 geometry_name=meta["geometry_name"] or "wkb_geometry")
         os.replace(tmp, out[k])
-        print(f"OSM {k}: {out[k].stat().st_size / 1e6:.0f} МБ за {time.time() - t0:.0f} с", flush=True)
+        print(f"OSM {k}: {out[k].stat().st_size / 1e6:.0f} MB in {time.time() - t0:.0f} s", flush=True)
     return out
 
 
 def _read(path, bbox, columns):
     meta, _, geom, fields = pyogrio.raw.read(path, bbox=tuple(bbox), columns=columns)
     values = dict(zip(meta["fields"], fields))
-    geoms = shapely.from_wkb(geom, on_invalid="ignore")       # в OSM трапляються «будівлі» з двох точок
+    geoms = shapely.from_wkb(geom, on_invalid="ignore")       # OSM has some "buildings" made of two points
     ok = ~shapely.is_missing(geoms)
     return geoms[ok], [values[c][ok] for c in columns]
 
 
 def road_half_width(highway, railway, tunnel):
-    """Половина ширини лінії, м; None, якщо вона деревам не заважає."""
+    """Half the line's width, m; None if it does not get in the way of trees."""
     if tunnel in ("yes", "building_passage") or highway in SKIP_ROADS:
         return None
     if highway:
@@ -120,7 +120,7 @@ def road_half_width(highway, railway, tunnel):
 
 
 def load(bbox, data_dir):
-    """-> (полігони [(вид, кільця)], лінії [(точки, половина ширини)])"""
+    """-> (polygons [(kind, rings)], lines [(points, half width)])"""
     files = prepare(data_dir)
     polys, lines = [], []
     geoms, (building,) = _read(files["polygons"], bbox, ["building"])

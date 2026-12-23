@@ -7,7 +7,7 @@ from ukrveg import scenery
 
 def test_footprint_follows_heading():
     k = 111320
-    north = scenery.footprint(0, 0, 0, (-5, -20, 5, 0))       # 20 м уперед, на північ
+    north = scenery.footprint(0, 0, 0, (-5, -20, 5, 0))       # 20 m forward, to the north
     assert max(y for _, y in north) * k == pytest.approx(20, abs=0.01)
     east = scenery.footprint(0, 0, 90, (-5, -20, 5, 0))
     assert max(x for x, _ in east) * k == pytest.approx(20, abs=0.01)

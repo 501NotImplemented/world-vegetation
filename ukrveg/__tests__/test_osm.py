@@ -24,7 +24,7 @@ XML = """<?xml version="1.0"?><osm version="0.6">
 
 
 def test_extract_keeps_only_what_blocks_trees(tmp_path, monkeypatch):
-    (tmp_path / "ukraine-1.osm.pbf").write_text(XML, encoding="utf-8")      # драйвер розпізнає формат за вмістом
+    (tmp_path / "ukraine-1.osm.pbf").write_text(XML, encoding="utf-8")      # the driver detects the format from the content
     polys, lines = osm.load((24, 49, 25, 50), tmp_path)
     assert sorted(k for k, _ in polys) == ["building", "water"]
     assert sorted(w for _, w in lines) == [2.5, 3.5, 6]

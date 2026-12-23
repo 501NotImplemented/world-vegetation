@@ -1,4 +1,4 @@
-"""Читання і запис DSF через текстовий формат DSFTool."""
+"""Reads and writes DSF through DSFTool's text format."""
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -21,7 +21,7 @@ class Polygon:
 class Dsf:
     properties: list = field(default_factory=list)
     polygons: list = field(default_factory=list)
-    objects: list = field(default_factory=list)   # (назва, lon, lat, курс)
+    objects: list = field(default_factory=list)   # (name, lon, lat, heading)
 
     @property
     def exclusions(self):
@@ -84,7 +84,7 @@ def tile_path(lat, lon):
 
 
 def text_lines(lat, lon, polygons):
-    """Оверлей без жодного sim/exclude_*: інакше зникнуть ліси simHeaven."""
+    """An overlay without any sim/exclude_*: otherwise simHeaven's forests would disappear."""
     defs = {n: i for i, n in enumerate(sorted({p.name for p in polygons}))}
     out = ["A", "800", "DSF2TEXT", "",
            "PROPERTY sim/planet earth", "PROPERTY sim/overlay 1", "PROPERTY sim/creation_agent ukrveg",

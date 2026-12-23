@@ -1,4 +1,4 @@
-"""Растрові маски клітинки з векторних даних."""
+"""Raster masks of a cell from vector data."""
 from dataclasses import dataclass, field
 
 import cv2
@@ -10,8 +10,8 @@ from .geo import Cell, to_px
 
 @dataclass
 class Layer:
-    """Полігони або лінії в глобальних пікселях із межами для швидкого відбору."""
-    items: list = field(default_factory=list)     # (кільця np.array, ширина м або None)
+    """Polygons or lines in global pixels, with bounds for quick selection."""
+    items: list = field(default_factory=list)     # (np.array rings, width in m or None)
     boxes: np.ndarray = None
 
     @classmethod
@@ -19,7 +19,7 @@ class Layer:
         kept = [([r for r in rings if len(r) > 1], width) for rings, width in shapes_ll]
         kept = [k for k in kept if k[0]]
         flat = np.array([q[:2] for rings, _ in kept for r in rings for q in r], float).reshape(-1, 2)
-        px = np.column_stack(to_px(flat[:, 0], flat[:, 1]))          # усі вершини разом, так значно швидше
+        px = np.column_stack(to_px(flat[:, 0], flat[:, 1]))          # all vertices at once, which is much faster
         items, sizes, i = [], [], 0
         for rings, width in kept:
             start, parts = i, []
@@ -55,8 +55,8 @@ class World:
     existing_lines: Layer
     buildings: Layer
     roads: Layer
-    solid: Layer              # вода й аеродроми
-    points: np.ndarray        # точкові дерева, глобальні пікселі
+    solid: Layer              # water and airports
+    points: np.ndarray        # single trees, global pixels
 
     def masks(self, cell: Cell, s):
         grow = lambda m, metres: cv2.dilate(m, disc(metres / cell.mpp)) > 0

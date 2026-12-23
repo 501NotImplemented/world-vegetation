@@ -1,4 +1,4 @@
-"""Стандартні дерева Laminar: вибір моделі за висотою. Межі висот узято з файлів .for X-Plane 12."""
+"""Laminar's default trees: picks a model by height. Height limits come from X-Plane 12's .for files."""
 import numpy as np
 
 LIB = "lib/vegetation/trees/deciduous/"
@@ -6,7 +6,7 @@ FOREST = "lib/vegetation/forests/mixed/temperate.for"
 SHRUB = LIB + "shrubs_small.for"
 YOUNG = LIB + "shrubs_medium.for"
 
-# модель: (мін. висота, макс. висота, вага породи)
+# model: (min height, max height, species weight)
 TREES = {
     "maple_small": (4.5, 8, 3), "black_locust_small": (4.5, 7, 3),
     "oak_medium": (8, 12, 3), "maple_medium": (8, 12, 3), "birch_medium": (7, 11, 1.5),
@@ -20,7 +20,7 @@ _LIMITS = np.array(list(TREES.values()), float)
 
 
 def choose(heights, rnd):
-    """Індекс у NAMES для кожного дерева; -1 означає молоде дерево (YOUNG). rnd: 0..1."""
+    """Index in NAMES for each tree; -1 means a young tree (YOUNG). rnd: 0..1."""
     h = np.asarray(heights, float)[:, None]
     fits = (h >= _LIMITS[:, 0]) & (h <= _LIMITS[:, 1])
     cum = np.cumsum(fits * _LIMITS[:, 2], axis=1)

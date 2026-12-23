@@ -1,4 +1,4 @@
-"""Що вже стоїть у симуляторі: рослинність simHeaven і будівлі з *_VFR."""
+"""What the simulator already has: simHeaven vegetation and buildings from *_VFR."""
 import json
 import math
 from pathlib import Path
@@ -12,16 +12,16 @@ GLOBAL = Path("Global Scenery") / "X-Plane 12 Global Scenery"
 
 
 def no_land(settings, lat, lon):
-    """-> причина пропуску тайла або None. Тайла, що цілком у морі, X-Plane не має навіть у Global Scenery;
-    межа області з OSM захоплює такі тайли через територіальні води."""
+    """-> the reason to skip the tile, or None. X-Plane has no tile that is all sea, not even in Global Scenery;
+    region borders in OSM include such tiles because of territorial waters."""
     if (Path(settings.xplane) / GLOBAL / dsf.tile_path(lat, lon)).exists():
         return None
-    return f"суші немає: у Global Scenery X-Plane немає DSF {dsf.tile_name(lat, lon)}"
+    return f"no land: X-Plane's Global Scenery has no DSF {dsf.tile_name(lat, lon)}"
 
 
 def simheaven(settings, lat, lon):
-    """-> (полігони [кільця], лінії [точки], точкові дерева [(lon, lat)]).
-    Тайла немає в пакеті simHeaven: отже, simHeaven нічого там не садить."""
+    """-> (polygons [rings], lines [points], single trees [(lon, lat)]).
+    If a simHeaven package lacks the tile, simHeaven plants nothing there."""
     areas, lines, points = [], [], []
     for pack in SIMHEAVEN:
         path = settings.custom_scenery / pack / dsf.tile_path(lat, lon)
@@ -65,7 +65,7 @@ def obj_bounds(path):
 
 
 def footprint(lon, lat, heading, bounds):
-    """Повернутий прямокутник моделі. В OBJ x дивиться на схід, z на південь."""
+    """The model's rotated rectangle. In OBJ, x points east and z points south."""
     x0, z0, x1, z1 = bounds
     a = math.radians(heading)
     k = math.cos(math.radians(lat)) * 111320
@@ -78,7 +78,7 @@ def footprint(lon, lat, heading, bounds):
 
 
 def vfr_buildings(settings, lat, lon):
-    """-> (кільця, назви моделей, яких не вдалося знайти)"""
+    """-> (rings, names of models that were not found)"""
     rings, missing, bounds = [], set(), {}
     cache = settings.data_dir / "obj_bounds.json"
     known = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}

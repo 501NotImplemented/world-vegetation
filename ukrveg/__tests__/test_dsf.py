@@ -33,7 +33,7 @@ def test_objects_use_last_column_as_heading():
 def test_dsftool_roundtrip_keeps_heights(tmp_path):
     tool = config.load().dsftool
     if not tool or not shutil.which(tool):
-        pytest.skip("DSFTool не налаштовано")
+        pytest.skip("DSFTool is not configured")
     p = tmp_path / "pack" / dsf.tile_path(49, 24)
     dsf.write(p, 49, 24, [TREES, WOOD], tool)
     d = dsf.read(p, tool, tmp_path)

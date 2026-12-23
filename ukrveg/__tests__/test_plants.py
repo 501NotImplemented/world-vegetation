@@ -24,7 +24,7 @@ def test_no_giant_becomes_a_shrub():
 def test_all_models_exist_in_xplane():
     root = config.load().xplane
     if not root:
-        pytest.skip("X-Plane не налаштовано")
+        pytest.skip("X-Plane is not configured")
     text = open(f"{root}/Resources/default scenery/1200 forests/library.txt", encoding="utf-8").read()
     have = set(re.findall(r"lib/vegetation/\S+\.for", text))
     assert {*plants.NAMES, plants.YOUNG, plants.SHRUB, plants.FOREST} <= have

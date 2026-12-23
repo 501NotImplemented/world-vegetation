@@ -1,7 +1,7 @@
-"""Черга областей: python -m ukrveg.batch [UA-46 UA-26 ...]
+"""Region queue: python -m ukrveg.batch [UA-46 UA-26 ...]
 
-Для кожного тайла: збірка, перевірка, встановлення в Custom Scenery. Кожен крок в окремому процесі, щоб пам'ять
-звільнялась. Журнал <дані>/batch.jsonl; готові тайли при повторному запуску пропускаємо."""
+For each tile: build, verify, install into Custom Scenery. Each step runs in its own process so that memory
+is released. The log is <data>/batch.jsonl; finished tiles are skipped on the next run."""
 import ctypes
 import json
 import os
@@ -13,14 +13,14 @@ import time
 
 from . import config, dsf, region, scenery
 
-# захід -> схід; Донеччина й Луганщина останні
+# west -> east; Donetsk and Luhansk regions last
 ORDER = ("UA-46", "UA-26", "UA-21", "UA-77", "UA-61", "UA-07", "UA-56", "UA-68", "UA-18", "UA-05", "UA-32", "UA-71",
          "UA-35", "UA-51", "UA-48", "UA-65", "UA-43", "UA-74", "UA-59", "UA-53", "UA-12", "UA-23", "UA-63",
          "UA-14", "UA-09")
 
 
 def pin(mask):
-    """Закріплює чергу за ядрами (Windows); збірка й робочі процеси це успадковують."""
+    """Pins the queue to CPU cores (Windows); the build and its workers inherit this."""
     k = ctypes.windll.kernel32
     k.GetCurrentProcess.restype = ctypes.c_void_p
     if not k.SetProcessAffinityMask(ctypes.c_void_p(k.GetCurrentProcess()), ctypes.c_size_t(mask)):
@@ -28,10 +28,10 @@ def pin(mask):
 
 
 def step(command, tile):
-    """-> (успіх, вивід)"""
+    """-> (success, output)"""
     r = subprocess.run([sys.executable, "-m", "ukrveg", command, "--tile", tile], cwd=config.ROOT,
                        capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       env=dict(os.environ, PYTHONIOENCODING="utf-8"))      # інакше stderr дитини в cp1251
+                       env=dict(os.environ, PYTHONIOENCODING="utf-8"))      # otherwise the child's stderr uses the ANSI code page
     return r.returncode == 0, r.stdout + r.stderr[-1500:]
 
 
@@ -82,7 +82,7 @@ def run(s, codes):
             with open(log, "a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(json.dumps(row, ensure_ascii=False), flush=True)
-        print(f"== {code} завершено, невдалі тайли: {failed or 'немає'}", flush=True)
+        print(f"== {code} finished, failed tiles: {failed or 'none'}", flush=True)
     return failed
 
 

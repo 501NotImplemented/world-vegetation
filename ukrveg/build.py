@@ -1,4 +1,4 @@
-"""Збірка пакета для одного тайла або його частини."""
+"""Builds the package for one tile or part of it."""
 import concurrent.futures as cf
 import ctypes
 import os
@@ -17,12 +17,12 @@ from .geo import cells_for, metres_per_px, to_lonlat, to_px
 from .masks import Layer, World
 
 MAX_POINTS = 30000
-SOURCES = """Дерева та кущі: Version 2 High Resolution Canopy Height Maps (CHMv2), Meta and World Resources Institute, 2026.
+SOURCES = """Trees and shrubs: Version 2 High Resolution Canopy Height Maps (CHMv2), Meta and World Resources Institute, 2026.
 Source imagery for CHM (c) 2016 Vantor. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-Дані змінено: з карти висот виділено ліси, окремі дерева й кущі.
-Будівлі, дороги й вода для маски: (c) OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright
-Моделі дерев: стандартна бібліотека X-Plane 12 (Laminar Research).
-Пакет доповнює simHeaven X-WORLD Pro Europe і не замінює його.
+The data was changed: forests, single trees and shrubs were extracted from the height map.
+Buildings, roads and water for the masks: (c) OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright
+Plant models: the default X-Plane 12 library (Laminar Research).
+The package adds to simHeaven X-WORLD Pro Europe and does not replace it.
 """
 _W = _S = None
 
@@ -31,11 +31,11 @@ def load_world(s, lat, lon, bbox):
     areas, lines, points = scenery.simheaven(s, lat, lon)
     vfr, missing = scenery.vfr_buildings(s, lat, lon)
     if missing:
-        print(f"Увага: не знайдено {len(missing)} моделей VFR: {', '.join(missing[:5])}")
+        print(f"Warning: {len(missing)} VFR models not found: {', '.join(missing[:5])}")
     polys, roads = osm.load(bbox, s.data_dir)
     airports = aptdat.airport_rings(s.xplane, bbox, s.data_dir)
-    print(f"simHeaven: {len(areas)} полігонів, {len(points)} дерев; OSM: {len(polys)} полігонів, {len(roads)} ліній; "
-          f"VFR: {len(vfr)} будівель; аеродроми: {len(airports)} контурів", flush=True)
+    print(f"simHeaven: {len(areas)} polygons, {len(points)} trees; OSM: {len(polys)} polygons, {len(roads)} lines; "
+          f"VFR: {len(vfr)} buildings; airports: {len(airports)} outlines", flush=True)
     return World(Layer.build((a, None) for a in areas),
                  Layer.build(([l], s.existing_buffer) for l in lines),
                  Layer.build([(r, None) for k, r in polys if k == "building"] + [([r], None) for r in vfr]),
@@ -55,7 +55,7 @@ def _init(world, settings):
     global _W, _S
     _W, _S = world, settings
     low_priority()
-    cv2.setNumThreads(1)          # паралельність дають процеси
+    cv2.setNumThreads(1)          # processes provide the parallelism
 
 
 def process(cell):
@@ -86,18 +86,18 @@ def _rings(poly):
     for r in (poly.exterior, *poly.interiors):
         lon, lat = to_lonlat(*np.array(r.coords)[:-1].T)
         out.append(list(zip(lon.tolist(), lat.tolist())))
-    # вісь y пікселів дивиться вниз, тому напрям обходу після переходу до градусів обернений
+    # the pixel y axis points down, so the winding is reversed after converting to degrees
     return [r[::-1] for r in out]
 
 
 def _clusters(pts, names, kind, size):
-    """Точки однієї моделі в межах клітинки утворюють один полігон DSF."""
+    """Points of one model within a cell form one DSF polygon."""
     if not len(pts):
         return
     lon, lat = to_lonlat(pts[:, 0], pts[:, 1])
     rows = np.column_stack([lon, lat, np.maximum(1, np.round(pts[:, 2]))])
     key = np.column_stack([kind, pts[:, 0] // size, pts[:, 1] // size]).astype(np.int64)
-    order = np.lexsort(key.T)                         # клітинка за клітинкою, всередині за моделлю
+    order = np.lexsort(key.T)                         # cell by cell, then by model
     key, rows = key[order], rows[order]
     starts = np.r_[0, np.nonzero((np.diff(key, axis=0) != 0).any(1))[0] + 1, len(rows)]
     for a, b in zip(starts[:-1], starts[1:]):
@@ -109,7 +109,7 @@ def to_polygons(forests, trees, shrubs, size, seed=1):
     out = []
     for p in forests:
         parts = [p]
-        while parts:                                  # у DSF не більше 255 кілець на полігон
+        while parts:                                  # a DSF polygon holds at most 255 rings
             q = parts.pop()
             if len(q.interiors) > 200:
                 x0, y0, x1, y1 = q.bounds
@@ -129,7 +129,7 @@ def to_polygons(forests, trees, shrubs, size, seed=1):
 
 
 def keep_inside(result, px):
-    """Обрізає результат клітинки межею області (багатокутник у пікселях)."""
+    """Clips a cell's result to the area's border (a polygon in pixels)."""
     cell, forests, trees, shrubs, stats = result
     n = cell.size
     core = box(cell.cx * n, cell.cy * n, (cell.cx + 1) * n, (cell.cy + 1) * n)
@@ -144,7 +144,7 @@ def keep_inside(result, px):
 
 
 def build(s, lat, lon, bbox, out_dir, area=None):
-    """area: багатокутник області в градусах або None"""
+    """area: the area's polygon in degrees, or None"""
     t0 = time.time()
     world = load_world(s, lat, lon, bbox)
     if area is None:
@@ -153,13 +153,13 @@ def build(s, lat, lon, bbox, out_dir, area=None):
         cells = region.cells(bbox, area, s.cell_px, s.margin_px)
         px = region.to_pixels(area)
         shapely.prepare(px)
-    print(f"{len(cells)} клітинок, маски готові за {time.time() - t0:.0f} с", flush=True)
+    print(f"{len(cells)} cells, masks ready in {time.time() - t0:.0f} s", flush=True)
     res = []
     with cf.ProcessPoolExecutor(s.workers, initializer=_init, initargs=(world, s)) as ex:
         for i, r in enumerate(ex.map(process, cells), 1):
             res.append(r if area is None else keep_inside(r, px))
             if i % 200 == 0 or i == len(cells):
-                print(f"  {i}/{len(cells)}  {time.time() - t0:.0f} с", flush=True)
+                print(f"  {i}/{len(cells)}  {time.time() - t0:.0f} s", flush=True)
     x0, y0 = to_px(bbox[0], bbox[3])
     x1, y1 = to_px(bbox[2], bbox[1])
     frame = box(float(x0), float(y0), float(x1), float(y1))

@@ -7,6 +7,8 @@ X-Plane 12 library.
 The resulting package, `Ukraine_Vegetation`, adds to simHeaven X-WORLD Pro Europe and does not replace it: where simHeaven
 already has a forest or trees, no new ones are placed. The tool also works without simHeaven.
 
+The same method can be used for [other countries](#other-countries), such as Romania or Czechia, after small code changes.
+
 ## Download the finished forests
 
 The finished package for all of Ukraine (111 tiles, about 990 million trees, 31 million shrubs and 1.1 million hectares of
@@ -46,8 +48,6 @@ Without simHeaven those places stay empty. To fill them, build the package yours
 - Python 3 (tested with 3.14 on Windows 11).
 - An OpenStreetMap extract: [ukraine-latest.osm.pbf](https://download.geofabrik.de/europe/ukraine-latest.osm.pbf).
 - Internet access for the canopy map and the border of Ukraine. Downloads are cached.
-
-The tool's messages are in Ukrainian.
 
 ## Installing the tool
 
@@ -113,6 +113,35 @@ The queue builds and verifies each tile, then **copies it straight into `Custom 
 `<data>/batch.jsonl`; when you run the queue again, finished tiles are skipped.
 
 `build` and `verify` install nothing: copy the package folder into `Custom Scenery` yourself.
+
+## Other countries
+
+The method is not tied to Ukraine. The canopy height map is global, OpenStreetMap has borders and buildings for every
+country, and the models come with X-Plane. For Romania and Czechia we checked that the tool gets the border (49 and 21
+tiles) and that the canopy map covers them. No forests have been built for them yet.
+
+Settings alone are not enough for now, because Ukraine is written into the code in three places. To build another country,
+for example Romania:
+
+1. **Border.** In [`ukrveg/__main__.py`](ukrveg/__main__.py), change `region.load("UA", ...)` to the country's
+   ISO 3166-1 code: `"RO"` for Romania, `"CZ"` for Czechia.
+2. **OpenStreetMap extract.** Download the country's `.osm.pbf` file from [Geofabrik](https://download.geofabrik.de/). In
+   [`ukrveg/osm.py`](ukrveg/osm.py), change the name pattern `ukraine-*.osm.pbf` in `source()` to match it, for example
+   `romania-*.osm.pbf`.
+3. **Region list.** Name the regions when you start the queue: `python -m ukrveg.batch RO-CJ RO-BV`. To build the whole
+   country with no arguments, replace the codes in `ORDER` in [`ukrveg/batch.py`](ukrveg/batch.py).
+4. **Settings.** In `settings.local.json`, set a new `data` folder and a new `package` name, for example
+   `Romania_Vegetation`. The separate data folder matters: tiles on a shared border have the same names, so with the old
+   folder the queue would treat them as finished.
+
+Also keep in mind:
+
+- **Species.** The model set in [`ukrveg/plants.py`](ukrveg/plants.py) suits Ukraine: mixed temperate forests and deciduous
+  single trees. For mountains with spruce, or for a southern climate, choose other models from the X-Plane library.
+- **`--region`.** It works where OpenStreetMap marks the regions as `admin_level=4` with an ISO 3166-2 code. Romania and
+  Czechia do. Elsewhere, build by `--tile`.
+- **simHeaven outside Europe.** The package names in [`ukrveg/scenery.py`](ukrveg/scenery.py) are for X-WORLD Pro Europe.
+  For other continents, change `SIMHEAVEN`.
 
 ## Tests
 

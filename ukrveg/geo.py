@@ -1,4 +1,4 @@
-"""Піксельна сітка карти крон: Web Mercator, масштаб 17 (на наших широтах ~0,77 м)."""
+"""Pixel grid of the canopy map: Web Mercator, zoom 17 (~0.77 m at Ukraine's latitudes)."""
 import math
 from dataclasses import dataclass
 
@@ -11,7 +11,7 @@ RES = 2 * R / WORLD_PX
 
 
 def to_px(lon, lat):
-    """Градуси -> глобальні пікселі (x праворуч, y вниз)."""
+    """Degrees -> global pixels (x to the right, y down)."""
     lon, lat = np.asarray(lon, float), np.asarray(lat, float)
     x = (lon + 180) / 360 * WORLD_PX
     y = (1 - np.arcsinh(np.tan(np.radians(lat))) / math.pi) / 2 * WORLD_PX
@@ -35,7 +35,7 @@ def quadkey(tx, ty, z):
 
 @dataclass(frozen=True)
 class Cell:
-    """Робоча клітинка: ядро + поле навколо, щоб не було швів."""
+    """A working cell: the core + a margin around it, so that there are no seams."""
     cx: int
     cy: int
     size: int

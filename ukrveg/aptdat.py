@@ -1,14 +1,14 @@
-"""Межі аеродромів, смуги й вертодроми з apt.dat усіх увімкнених пакетів."""
+"""Airport boundaries, runways and helipads from the apt.dat of every enabled package."""
 import json
 import math
 from pathlib import Path
 
-RUNWAY_SIDE = 25.0    # м збоку від смуги, якщо пакет не має межі
+RUNWAY_SIDE = 25.0    # m beside the runway, in case the package has no boundary
 PAD_RADIUS = 25.0
 
 
 def enabled_packs(custom_scenery: Path):
-    """Теки з scenery_packs.ini у порядку пріоритету, без вимкнених."""
+    """Folders from scenery_packs.ini in priority order, without the disabled ones."""
     packs = []
     for line in (custom_scenery / "scenery_packs.ini").read_text(encoding="utf-8", errors="replace").splitlines():
         if line.startswith("SCENERY_PACK ") and "*GLOBAL_AIRPORTS*" not in line:
@@ -35,7 +35,7 @@ def _circle(lat, lon, r):
 
 
 def parse(lines, bbox):
-    """-> список кілець [(lon, lat), ...], що можуть торкатися bbox."""
+    """-> list of rings [(lon, lat), ...] that may touch the bbox."""
     west, south, east, north = bbox
     pad = 0.05
     rings, ring, inside = [], [], False

@@ -1,4 +1,4 @@
-"""Незалежна перевірка готового DSF: читає файл назад і звіряє з векторними даними, без растрових масок."""
+"""Independent check of a finished DSF: reads the file back and compares it with vector data, without raster masks."""
 from collections import Counter
 
 import numpy as np
@@ -22,7 +22,7 @@ def _polys(items):
 
 
 def outside(points, area):
-    """Точки далі ніж ~1 м від області (запас на округлення координат у DSF)."""
+    """Points more than ~1 m away from the area (allows for coordinate rounding in the DSF)."""
     grown = area.buffer(1.5e-5)
     shapely.prepare(grown)
     return int((~shapely.contains_xy(grown, points[:, 0], points[:, 1])).sum())
@@ -31,7 +31,7 @@ def outside(points, area):
 def inside(points, polys):
     if not polys or not len(points):
         return 0
-    # запит іде від полігонів: GEOS готує саме їх, інакше водосховища на десятки тисяч вершин перевіряються хвилинами
+    # query from the polygons: GEOS prepares those, otherwise reservoirs with tens of thousands of vertices take minutes
     hit = STRtree(shapely.points(points)).query(polys, predicate="contains")
     return len(np.unique(hit[1]))
 
@@ -45,7 +45,7 @@ def verify(s, lat, lon, bbox, out_dir, area=None):
     vfr, _ = scenery.vfr_buildings(s, lat, lon)
     sh = _polys(areas)
     fi, si = STRtree(sh).query(forests, predicate="intersects") if sh and forests else ([], [])
-    common = sum(forests[a].intersection(sh[b]).area for a, b in zip(fi, si))      # накладені полігони рахуємо двічі: оцінка згори
+    common = sum(forests[a].intersection(sh[b]).area for a, b in zip(fi, si))      # overlapping polygons count twice: an upper estimate
     overlap = common / max(sum(f.area for f in forests), 1e-12)
     mpp = metres_per_px((bbox[1] + bbox[3]) / 2)
     xy = np.column_stack(to_px(pts[:, 0], pts[:, 1])) * mpp
@@ -54,29 +54,29 @@ def verify(s, lat, lon, bbox, out_dir, area=None):
     on_road = len(np.unique(centre.query(shapely.points(pts[:, :2]), predicate="dwithin", distance=1.0 / 111320)[0]))
     slack = 1e-6
     checks = {
-        "зон виключення": len(d.exclusions),
-        "дерев усередині полігонів simHeaven": inside(pts[:, :2], sh),
-        "частка лісів поверх simHeaven, %": round(100 * overlap, 2),
-        "дерев на будівлях OSM": inside(pts[:, :2], _polys(r for k, r in polys if k == "building")),
-        "дерев на будівлях VFR": inside(pts[:, :2], _polys([r] for r in vfr)),
-        "дерев у воді": inside(pts[:, :2], _polys(r for k, r in polys if k == "water")),
-        "дерев на аеродромах": inside(pts[:, :2], _polys([r] for r in aptdat.airport_rings(s.xplane, bbox, s.data_dir))),
-        "дерев на осі доріг": on_road,
-        "точок поза ділянкою": int(((pts[:, 0] < bbox[0] - slack) | (pts[:, 0] > bbox[2] + slack)
+        "exclusion zones": len(d.exclusions),
+        "trees inside simHeaven polygons": inside(pts[:, :2], sh),
+        "share of forests over simHeaven, %": round(100 * overlap, 2),
+        "trees on OSM buildings": inside(pts[:, :2], _polys(r for k, r in polys if k == "building")),
+        "trees on VFR buildings": inside(pts[:, :2], _polys([r] for r in vfr)),
+        "trees in water": inside(pts[:, :2], _polys(r for k, r in polys if k == "water")),
+        "trees on airports": inside(pts[:, :2], _polys([r] for r in aptdat.airport_rings(s.xplane, bbox, s.data_dir))),
+        "trees on road centre lines": on_road,
+        "points outside the bbox": int(((pts[:, 0] < bbox[0] - slack) | (pts[:, 0] > bbox[2] + slack)
                                     | (pts[:, 1] < bbox[1] - slack) | (pts[:, 1] > bbox[3] + slack)).sum()),
-        "дерев поза областю": 0 if area is None else outside(pts[:, :2], area),
-        "невідомих моделей": len({p.name for p in d.polygons} - {*plants.NAMES, plants.YOUNG, plants.SHRUB, plants.FOREST}),
+        "trees outside the area": 0 if area is None else outside(pts[:, :2], area),
+        "unknown models": len({p.name for p in d.polygons} - {*plants.NAMES, plants.YOUNG, plants.SHRUB, plants.FOREST}),
     }
     dist = cKDTree(xy).query(xy, k=2)[0][:, 1]
-    print(f"точок {len(pts)}, полігонів лісу {len(forests)}")
-    print(f"найменша відстань між точками {dist.min():.1f} м, до дерев simHeaven "
-          f"{gap(sh_points) if sh_points else float('nan'):.1f} м")
-    print("висоти, перцентилі 5/50/95:", np.percentile(pts[:, 2], [5, 50, 95]))
-    print("моделі:", dict(Counter({n: sum(len(r) for p in d.polygons if p.name == n for r in p.rings)
+    print(f"points: {len(pts)}, forest polygons: {len(forests)}")
+    print(f"smallest distance between points {dist.min():.1f} m, to simHeaven trees "
+          f"{gap(sh_points) if sh_points else float('nan'):.1f} m")
+    print("heights, percentiles 5/50/95:", np.percentile(pts[:, 2], [5, 50, 95]))
+    print("models:", dict(Counter({n: sum(len(r) for p in d.polygons if p.name == n for r in p.rings)
                                   for n in {p.name.split('/')[-1] and p.name for p in d.polygons}}).most_common()))
     bad = 0
     for k, v in checks.items():
         ok = v <= (0.1 if "%" in k else 0)
         bad += not ok
-        print(("OK   " if ok else "ПОМИЛКА ") + f"{k}: {v}")
+        print(("OK   " if ok else "ERROR ") + f"{k}: {v}")
     return 1 if bad else 0
