@@ -12,8 +12,8 @@ class Settings:
     dsftool: str = ""
     data: str = ""
     package: str = "Ukraine_Vegetation"
-    workers: int = 4                # 0,46 с на клітинку на i9-13900K
-    cpu_mask: int = 0               # ядра для черги (біт = логічне ядро), 0 = усі; 21845 = 8 P-ядер i9-13900K
+    workers: int = 4                # робочих процесів
+    cpu_mask: int = 0               # ядра для черги (біт = логічне ядро), 0 = усі
 
     cell_px: int = 2048
     margin_px: int = 96
