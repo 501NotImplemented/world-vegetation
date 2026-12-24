@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = "https://download.geofabrik.de/index-v1-nogeom.json"
+OUTLINES = "https://download.geofabrik.de/index-v1.json"
 AGENT = {"User-Agent": "worldveg"}
 
 
@@ -40,6 +41,28 @@ def load():
     if not path.exists():
         _download(INDEX, path)
     return parse(json.loads(path.read_text(encoding="utf-8")))
+
+
+def parse_bounds(index):
+    """-> {code: (west, south, east, north)} of the largest part: a country across the 180th meridian has several"""
+    out = {}
+    for f in index["features"]:
+        shape = f["geometry"]
+        boxes = []
+        for part in shape["coordinates"] if shape["type"] == "MultiPolygon" else [shape["coordinates"]]:
+            xs, ys = [p[0] for p in part[0]], [p[1] for p in part[0]]
+            boxes.append((min(xs), min(ys), max(xs), max(ys)))
+        for code in f["properties"].get("iso3166-1:alpha2", []):
+            if f["properties"]["id"] != "ile-de-clipperton":
+                out[code] = max(boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+    return out
+
+
+def bounds():
+    path = ROOT / ".cache" / "geofabrik-outlines.json"
+    if not path.exists():
+        _download(OUTLINES, path)
+    return parse_bounds(json.loads(path.read_text(encoding="utf-8")))
 
 
 def find(code):

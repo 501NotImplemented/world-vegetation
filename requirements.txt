@@ -4,4 +4,5 @@ opencv-python
 rasterio
 shapely
 pyogrio
+PySide6-Essentials
 pytest

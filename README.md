@@ -1,3 +1,5 @@
+<img src="worldveg/assets/logo.svg" width="88" alt="World Vegetation logo">
+
 # World Vegetation for X-Plane 12
 
 Builds an X-Plane 12 overlay with forests, single trees and shrubs where they really grow, **for any country**. Plant
@@ -15,7 +17,7 @@ are placed. The tool also works without simHeaven.
 ## Finished package: Ukraine
 
 The finished package for all of Ukraine (111 tiles, about 990 million trees, 31 million shrubs and 1.1 million hectares of
-forest polygons) is in the [releases](https://github.com/501NotImplemented/world-vegetation/releases/latest) as four
+forest polygons) is in the [releases](https://github.com/501NotImplemented/world-vegetation/releases/tag/v0.2.0) as four
 archives. They take 4.3 GB together, 5.8 GB unpacked. They are not in git itself, because GitHub does not accept files
 over 100 MB there.
 
@@ -63,12 +65,16 @@ python -m pip install -r requirements.txt
 
 Open the window: double-click `WorldVegetation.bat`, or run `python -m worldveg.ui`.
 
-1. Check the folders. X-Plane is found by itself if its installer was used.
-2. Choose the country.
+1. Check the folders. X-Plane is found by itself, whether it came from its own installer or from Steam.
+2. Choose the country, or type a part of its name.
 3. To try it on a small part first, fill in **Area** with regions (`RO-CJ`) or tiles (`+46+023`). Empty means the whole
    country.
 4. Press **Build**. The first run downloads the country's OpenStreetMap extract, up to several gigabytes for the largest
    countries. A whole country can take many hours.
+
+The map shows the country and its neighbours. During a build it marks every tile and fills it with trees as it is done;
+tiles that failed are red. Drag to move the map, turn the wheel to zoom, double-click to return. **Show log** opens
+the full output.
 
 Each tile is built, checked and copied into `Custom Scenery`, unless you turn installing off. You can press **Stop** at any
 time: finished tiles are kept, and Build continues from there.
@@ -149,7 +155,8 @@ python -m pytest
 - **Trees and shrubs:** Version 2 High Resolution Canopy Height Maps (CHMv2), Meta and World Resources Institute, 2026.
   Source imagery for CHM © 2016 Vantor. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data was changed:
   forests, single trees and shrubs were extracted from the height map.
-- **Buildings, roads, water, borders:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+- **Buildings, roads, water, borders, the map in the window:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 - **Plant models:** the default X-Plane 12 library (Laminar Research).
+- **Flags in the window:** [Flagpedia](https://flagpedia.net/download), public domain.
 
 Each build puts a `SOURCES.txt` with these credits next to the package. Keep that file if you share the package.

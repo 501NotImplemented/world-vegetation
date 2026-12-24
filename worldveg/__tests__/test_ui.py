@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from worldveg import ui
+from worldveg import countries, ui
 
 
 def test_saving_keeps_settings_the_window_does_not_show(tmp_path):
@@ -17,7 +17,7 @@ def test_build_needs_real_paths_and_a_country(tmp_path):
     assert len(ui.problems(empty)) == 4
     (tmp_path / "Custom Scenery").mkdir()
     (tmp_path / "DSFTool.exe").touch()
-    assert ui.problems(dict(xplane=str(tmp_path), dsftool=str(tmp_path / "DSFTool.exe"), data="d", country="RO")) == []
+    assert ui.problems(dict(xplane=str(tmp_path), dsftool=str(tmp_path / "DSFTool.exe"), data="d", country="RO")) == {}
 
 
 def test_progress_follows_the_output():
@@ -26,3 +26,37 @@ def test_progress_follows_the_output():
     assert ui.progress("[2/4] +46+023", state) == 25 and state["text"] == "Tile 2 of 4: +46+023"
     assert ui.progress("      200/400  31 s", state) == pytest.approx(37.5)
     assert ui.progress("    trees 5", state) == pytest.approx(37.5)
+
+
+def test_tiles_change_as_the_queue_goes():
+    state = dict(done=0, total=1, part=0, text="")
+    for line in ("Tiles: +46+023 +46+024 +46+025", "[1/3] +46+023", "[2/3] +46+024", "    failed", "[3/3] +46+025"):
+        ui.progress(line, state)
+    assert state["tiles"] == {"+46+023": "done", "+46+024": "failed", "+46+025": "now"}
+    ui.progress("Finished: 3 tiles, failed: +46+024", state)
+    assert state["tiles"]["+46+025"] == "done"
+
+
+def test_finds_a_steam_copy_in_a_library_on_another_drive(tmp_path, monkeypatch):
+    steam, library = tmp_path / "Steam", tmp_path / "Games"
+    (steam / "steamapps").mkdir(parents=True)
+    escaped = str(library).replace("\\", "\\\\")
+    (steam / "steamapps/libraryfolders.vdf").write_text(f'"libraryfolders" {{ "1" {{ "path"\t\t"{escaped}" }} }}')
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(ui, "steam_folders", lambda: [steam])
+    assert ui.find_xplane() == ""
+    xplane = library / "steamapps/common/X-Plane 12"
+    (xplane / "Custom Scenery").mkdir(parents=True)
+    assert ui.find_xplane() == xplane.as_posix()
+
+
+def test_country_bounds_come_from_the_largest_part():
+    square = lambda w, s, e, n: [[[w, s], [e, s], [e, n], [w, n], [w, s]]]
+    index = {"features": [{"properties": {"id": "fiji", "iso3166-1:alpha2": ["FJ"]}, "geometry": {
+        "type": "MultiPolygon", "coordinates": [square(-180, -20, -179, -19), square(170, -22, 180, -12)]}}]}
+    assert countries.parse_bounds(index) == {"FJ": (170, -22, 180, -12)}
+
+
+def test_web_map_projection():
+    assert ui.mercator(0, 0) == pytest.approx((0.5, 0.5))
+    assert ui.mercator(-180, 85.0511) == pytest.approx((0, 0), abs=1e-4)

@@ -76,6 +76,7 @@ def run(s, areas, installing=True, settings_file=None):
     failed = []
     todo = tiles(s, areas)
     done, built = finished(log, installing), finished(log)
+    print("Tiles:", *(dsf.tile_name(lat, lon) for _, lat, lon in todo), flush=True)
     for i, (area, lat, lon) in enumerate(todo, 1):
         tile = dsf.tile_name(lat, lon)
         print(f"[{i}/{len(todo)}] {tile}", flush=True)
@@ -99,6 +100,7 @@ def run(s, areas, installing=True, settings_file=None):
             if not ok:
                 failed.append(tile)
                 row["output"] = text[-2500:]
+                print("    failed", flush=True)
         with open(log, "a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"Finished: {len(todo)} tiles, failed: {', '.join(failed) or 'none'}", flush=True)
