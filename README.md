@@ -9,6 +9,10 @@ from the default X-Plane 12 library.
 The packages add to simHeaven X-WORLD and do not replace it: where simHeaven already has a forest or trees, no new ones
 are placed. The tool also works without simHeaven.
 
+**Recommended:** use it together with
+[XP12 Forest Tweak](https://forums.x-plane.org/files/file/101933-xp12-forest-tweak-denser-forests-custom-tree-hight-including-3d-trees/)
+from the X-Plane.org forum: denser forests and custom tree height, including 3D trees. It is a separate download by another author.
+
 ![Khotyn Fortress, without and with World Vegetation](docs/compare/khotyn.jpg)
 
 - **Just want the forests of Ukraine?** [Download the finished package](#finished-package-ukraine).
