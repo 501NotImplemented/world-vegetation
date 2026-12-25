@@ -74,6 +74,7 @@ def tiles(s, areas):
 def run(s, areas, installing=True, settings_file=None):
     log = s.batch_log
     failed = []
+    print("Preparing: borders", flush=True)
     todo = tiles(s, areas)
     done, built = finished(log, installing), finished(log)
     print("Tiles:", *(dsf.tile_name(lat, lon) for _, lat, lon in todo), flush=True)

@@ -1,0 +1,13 @@
+# Changelog
+
+Notes for v0.3.0 and earlier are in the [releases](https://github.com/501NotImplemented/world-vegetation/releases).
+
+## v0.3.1 (2026-12-25)
+
+Thanks to **JetSet Designs** for reporting a build that seemed to hang at 0%.
+
+- **Progress from the start.** The window names each stage of the preparation, then counts the cells from the first one.
+  Before, it stayed at 0% until 200 cells were done.
+- **No endless waits.** A canopy map download that receives nothing for a minute is dropped and tried again. If it keeps
+  failing, the tile is marked as failed, and the next Build tries it again.
+- **simHeaven X-WORLD** is still optional. If it is not installed, the log says so.

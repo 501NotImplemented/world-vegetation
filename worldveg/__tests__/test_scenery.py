@@ -26,6 +26,14 @@ def test_tile_missing_in_simheaven_means_no_simheaven_plants(tmp_path):
     assert scenery.simheaven(s, 44, 36) == ([], [], [])
 
 
+def test_finds_simheaven_packages_of_any_continent(tmp_path):
+    s = SimpleNamespace(custom_scenery=tmp_path)
+    assert scenery.simheaven_packs(s) == []
+    for name in ("simHeaven_X-WORLD_Europe-8-forests", "simHeaven_X-WORLD_Europe-1-vfr"):
+        (tmp_path / name).mkdir()
+    assert [p.name for p in scenery.simheaven_packs(s)] == ["simHeaven_X-WORLD_Europe-8-forests"]
+
+
 def test_sea_tile_has_no_land(tmp_path):
     s = SimpleNamespace(xplane=str(tmp_path))
     land = tmp_path / scenery.GLOBAL / scenery.dsf.tile_path(44, 35)

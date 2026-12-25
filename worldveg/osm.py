@@ -91,6 +91,7 @@ def prepare(data_dir, extract):
     for k, (layer, geometry, where) in LAYERS.items():
         if out[k].exists():
             continue
+        print(f"Preparing: OpenStreetMap {k} of the whole country (only once, can take long)", flush=True)
         t0 = time.time()
         tmp = folder / f"tmp_{k}.fgb"
         tmp.unlink(missing_ok=True)

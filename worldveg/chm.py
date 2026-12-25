@@ -15,6 +15,7 @@ BASE = ("/vsicurl/https://dataforgood-fb-data.s3.amazonaws.com/"
 FILE_ZOOM = 10
 FILE_PX = 256 * 2 ** (ZOOM - FILE_ZOOM)
 GDAL = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="2",
+            GDAL_HTTP_CONNECTTIMEOUT="30", GDAL_HTTP_LOW_SPEED_LIMIT="1", GDAL_HTTP_LOW_SPEED_TIME="60",   # no endless waits
             CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif")
 
 

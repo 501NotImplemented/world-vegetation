@@ -2,8 +2,19 @@ import numpy as np
 import shapely
 from shapely.geometry import box
 
-from worldveg import build, plants
+from worldveg import build, config, plants
 from worldveg.geo import Cell
+
+
+def test_world_loads_without_simheaven_and_says_so(tmp_path, monkeypatch, capsys):
+    (tmp_path / "Custom Scenery").mkdir()
+    s = config.Settings(xplane=str(tmp_path), data=str(tmp_path / "data"), country="RO")
+    monkeypatch.setattr(config.Settings, "extract", "romania")
+    monkeypatch.setattr(build.osm, "load", lambda *a: ([], []))
+    monkeypatch.setattr(build.aptdat, "airport_rings", lambda *a: [])
+    world = build.load_world(s, 46, 23, (23, 46, 24, 47))
+    assert not any(m.any() for m in world.masks(Cell(37000, 23000, 512, 32), s))
+    assert "simHeaven X-WORLD is not installed" in capsys.readouterr().out
 
 
 def test_keep_inside_cuts_at_region_border():

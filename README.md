@@ -7,7 +7,7 @@ positions and heights come from the global canopy height map by Meta and the Wor
 from the default X-Plane 12 library.
 
 The packages add to simHeaven X-WORLD and do not replace it: where simHeaven already has a forest or trees, no new ones
-are placed. The tool also works without simHeaven.
+are placed. The tool also works without simHeaven; the log then says that it is not installed.
 
 **Recommended:** use it together with [XP12 Forest Tweak](https://forums.x-plane.org/files/file/101933-xp12-forest-tweak-denser-forests-custom-tree-hight-including-3d-trees/)
 by E11i0t09 (free, also on [GitHub](https://github.com/E11i0t09/xp12-forest-tweak)). World Vegetation decides where the

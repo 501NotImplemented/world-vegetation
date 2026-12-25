@@ -28,6 +28,14 @@ def test_progress_follows_the_output():
     assert ui.progress("    trees 5", state) == pytest.approx(37.5)
 
 
+def test_status_names_the_stage_before_the_first_cell():
+    state = dict(done=0, total=1, part=0, text="")
+    ui.progress("[1/2] +46+023", state)
+    ui.progress("    Preparing: airports", state)
+    assert state["text"] == "Tile 1 of 2: +46+023\nPreparing: airports"
+    assert ui.progress("      1/300  9 s", state) > 0 and state["text"] == "Tile 1 of 2: +46+023, cell 1 of 300"
+
+
 def test_tiles_change_as_the_queue_goes():
     state = dict(done=0, total=1, part=0, text="")
     for line in ("Tiles: +46+023 +46+024 +46+025", "[1/3] +46+023", "[2/3] +46+024", "    failed", "[3/3] +46+025"):

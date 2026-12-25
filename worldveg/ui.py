@@ -25,6 +25,7 @@ ASSETS = Path(__file__).with_name("assets")
 FLAG = QSize(24, 18)
 STEP = re.compile(r"\[(\d+)/(\d+)\] (\S+)")
 CELLS = re.compile(r"\s+(\d+)/(\d+)\s+\d+ s")
+STAGE = re.compile(r"\s*(Preparing: .+|Saving the tile)")
 PERCENT = re.compile(r"\s+(\d+)% of (\d+) MB")
 
 
@@ -95,12 +96,15 @@ def progress(line, state):
         end_tile(tiles, "done")
         tiles[m[3]] = "now"
         state.update(done=int(m[1]) - 1, total=int(m[2]), part=0, text=f"Tile {m[1]} of {m[2]}: {m[3]}")
+        state["tile"] = state["text"]
     elif line.strip() == "failed":
         end_tile(tiles, "failed")
     elif line.startswith("Finished: "):
         end_tile(tiles, "done")
     elif m := CELLS.match(line):
-        state["part"] = int(m[1]) / int(m[2])
+        state.update(part=int(m[1]) / int(m[2]), text=f"{state.get('tile', 'Tile')}, cell {m[1]} of {m[2]}")
+    elif m := STAGE.match(line):
+        state["text"] = "\n".join(filter(None, (state.get("tile"), m[1])))
     elif m := PERCENT.match(line):
         state.update(part=int(m[1]) / 100, text=f"Downloading map data: {m[1]}% of {m[2]} MB")
     return min(100, 100 * (state["done"] + state["part"]) / max(1, state["total"]))

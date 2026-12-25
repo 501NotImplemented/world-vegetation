@@ -28,14 +28,22 @@ _W = _S = None
 
 
 def load_world(s, lat, lon, bbox):
+    if scenery.simheaven_packs(s):
+        print("Preparing: simHeaven vegetation", flush=True)
+    else:
+        print("simHeaven X-WORLD is not installed: building without it", flush=True)
     areas, lines, points = scenery.simheaven(s, lat, lon)
+    print("Preparing: buildings from VFR packages", flush=True)
     vfr, missing = scenery.vfr_buildings(s, lat, lon)
     if missing:
         print(f"Warning: {len(missing)} VFR models not found: {', '.join(missing[:5])}")
+    print("Preparing: OpenStreetMap buildings, roads and water", flush=True)
     polys, roads = osm.load(bbox, s.data_dir, s.extract)
+    print("Preparing: airports", flush=True)
     airports = aptdat.airport_rings(s.xplane, bbox, s.data_dir)
     print(f"simHeaven: {len(areas)} polygons, {len(points)} trees; OSM: {len(polys)} polygons, {len(roads)} lines; "
           f"VFR: {len(vfr)} buildings; airports: {len(airports)} outlines", flush=True)
+    print("Preparing: masks", flush=True)
     return World(Layer.build((a, None) for a in areas),
                  Layer.build(([l], s.existing_buffer) for l in lines),
                  Layer.build([(r, None) for k, r in polys if k == "building"] + [([r], None) for r in vfr]),
@@ -155,11 +163,13 @@ def build(s, lat, lon, bbox, out_dir, area=None):
         shapely.prepare(px)
     print(f"{len(cells)} cells, masks ready in {time.time() - t0:.0f} s", flush=True)
     res = []
+    every = max(1, len(cells) // 100)
     with cf.ProcessPoolExecutor(s.workers, initializer=_init, initargs=(world, s)) as ex:
         for i, r in enumerate(ex.map(process, cells), 1):
             res.append(r if area is None else keep_inside(r, px))
-            if i % 200 == 0 or i == len(cells):
+            if i == 1 or i % every == 0 or i == len(cells):
                 print(f"  {i}/{len(cells)}  {time.time() - t0:.0f} s", flush=True)
+    print("Saving the tile", flush=True)
     x0, y0 = to_px(bbox[0], bbox[3])
     x1, y1 = to_px(bbox[2], bbox[1])
     frame = box(float(x0), float(y0), float(x1), float(y1))

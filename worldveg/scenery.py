@@ -18,12 +18,15 @@ def no_land(settings, lat, lon):
     return f"no land: X-Plane's Global Scenery has no DSF {dsf.tile_name(lat, lon)}"
 
 
+def simheaven_packs(settings):
+    return [p for layer in SIMHEAVEN for p in sorted(settings.custom_scenery.glob(f"simHeaven_X-WORLD*-{layer}"))]
+
+
 def simheaven(settings, lat, lon):
     """-> (polygons [rings], lines [points], single trees [(lon, lat)]).
     If a simHeaven package lacks the tile, simHeaven plants nothing there."""
     areas, lines, points = [], [], []
-    packs = [p for layer in SIMHEAVEN for p in sorted(settings.custom_scenery.glob(f"simHeaven_X-WORLD*-{layer}"))]
-    for pack in packs:
+    for pack in simheaven_packs(settings):
         path = pack / dsf.tile_path(lat, lon)
         if not path.exists():
             continue
