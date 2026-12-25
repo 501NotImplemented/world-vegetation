@@ -9,9 +9,11 @@ from the default X-Plane 12 library.
 The packages add to simHeaven X-WORLD and do not replace it: where simHeaven already has a forest or trees, no new ones
 are placed. The tool also works without simHeaven.
 
-**Recommended:** use it together with
-[XP12 Forest Tweak](https://forums.x-plane.org/files/file/101933-xp12-forest-tweak-denser-forests-custom-tree-hight-including-3d-trees/)
-from the X-Plane.org forum: denser forests and custom tree height, including 3D trees. It is a separate download by another author.
+**Recommended:** use it together with [XP12 Forest Tweak](https://forums.x-plane.org/files/file/101933-xp12-forest-tweak-denser-forests-custom-tree-hight-including-3d-trees/)
+by E11i0t09 (free, also on [GitHub](https://github.com/E11i0t09/xp12-forest-tweak)). World Vegetation decides where the
+forests are; Forest Tweak makes them denser, from about 1.5 to 2.8 times as many trees, by changing X-Plane's own forest
+files, which World Vegetation uses. Single trees and shrubs keep their mapped positions. The changes can be undone at any
+time.
 
 ![Khotyn Fortress, without and with World Vegetation](docs/compare/khotyn.jpg)
 
@@ -23,8 +25,8 @@ from the X-Plane.org forum: denser forests and custom tree height, including 3D 
 ## With and without World Vegetation
 
 Each pair was taken from the same point, at the same time of day and with the same weather settings; only the vegetation
-package was switched off. simHeaven X-WORLD Pro and Global Forests v2 are enabled in both pictures, so the difference is
-what World Vegetation adds on top of them.
+package was switched off. simHeaven X-WORLD Pro, Global Forests v2 and XP12 Forest Tweak (about 2.8 times as many trees,
+original tree height) are active in both pictures, so the difference is what World Vegetation adds on top of them.
 
 ![River valley in Prykarpattia, without and with World Vegetation](docs/compare/valley_prykarpattia.jpg)
 
