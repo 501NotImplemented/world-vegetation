@@ -9,10 +9,35 @@ from the default X-Plane 12 library.
 The packages add to simHeaven X-WORLD and do not replace it: where simHeaven already has a forest or trees, no new ones
 are placed. The tool also works without simHeaven.
 
+![Khotyn Fortress, without and with World Vegetation](docs/compare/khotyn.jpg)
+
 - **Just want the forests of Ukraine?** [Download the finished package](#finished-package-ukraine).
 - **Another country?** [Build it in a window](#build-your-own-country): choose the country and press Build.
 
 ![The World Vegetation window](docs/window.png)
+
+## With and without World Vegetation
+
+Each pair was taken from the same point, at the same time of day and with the same weather settings; only the vegetation
+package was switched off. simHeaven X-WORLD Pro and Global Forests v2 are enabled in both pictures, so the difference is
+what World Vegetation adds on top of them.
+
+![River valley in Prykarpattia, without and with World Vegetation](docs/compare/valley_prykarpattia.jpg)
+
+![Kremenets, without and with World Vegetation](docs/compare/kremenets.jpg)
+
+<details>
+<summary>More pairs: the Carpathians, a town, fields and steppe</summary>
+
+![Yaremche in the Carpathians, without and with World Vegetation](docs/compare/yaremche.jpg)
+
+![Kamianets-Podilskyi, without and with World Vegetation](docs/compare/kamianets.jpg)
+
+![Fields in Podillia, without and with World Vegetation](docs/compare/podillia.jpg)
+
+![Steppe in southern Ukraine, without and with World Vegetation](docs/compare/steppe.jpg)
+
+</details>
 
 ## Finished package: Ukraine
 
