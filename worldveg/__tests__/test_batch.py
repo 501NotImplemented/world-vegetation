@@ -61,3 +61,52 @@ def test_tile_without_global_scenery_is_checked_again(tmp_path, monkeypatch, cap
     monkeypatch.setattr(batch.scenery, "no_land", lambda s, lat, lon: None)
     batch.run(s, ["+44+036"])
     assert built == ["build"]
+
+
+def queue(tmp_path, monkeypatch, *built):
+    """A queue whose builds succeed; the tiles in built are already made, but not installed."""
+    s = SimpleNamespace(data_dir=tmp_path, custom_scenery=tmp_path / "cs", package_name="P",
+                        batch_log=tmp_path / "batch.jsonl", extract="x")
+    s.batch_log.write_text("".join(json.dumps(dict(tile=t, ok=True, installed=False)) + "\n" for t in built))
+    steps = []
+
+    def step(command, tile, settings_file=None):
+        steps.append((command, tile))
+        path = tmp_path / "packages/P" / dsf.tile_path(int(tile[:3]), int(tile[3:]))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(tile)
+        (tmp_path / "packages/P/SOURCES.txt").write_text("x")
+        return True, "{}"
+    monkeypatch.setattr(batch, "step", step)
+    monkeypatch.setattr(batch.scenery, "no_land", lambda s, lat, lon: None)
+    return s, steps
+
+
+def test_tile_whose_package_was_deleted_is_built_again(tmp_path, monkeypatch):
+    s, steps = queue(tmp_path, monkeypatch, "+49+024")
+    assert batch.run(s, ["+49+024"]) == []
+    assert steps == [("build", "+49+024"), ("verify", "+49+024")]
+
+
+def test_tile_in_use_does_not_stop_the_queue_and_is_not_built_again(tmp_path, monkeypatch, capsys):
+    s, steps = queue(tmp_path, monkeypatch)
+    install = batch.install
+
+    def busy(s, lat, lon):
+        if lon == 24:
+            raise PermissionError("the file is in use")
+        install(s, lat, lon)
+    monkeypatch.setattr(batch, "install", busy)
+    assert batch.run(s, ["+49+024", "+49+025"]) == ["+49+024"]
+    assert "the file is in use" in capsys.readouterr().out
+    assert (s.custom_scenery / "P" / dsf.tile_path(49, 25)).exists()
+    monkeypatch.setattr(batch, "install", install)
+    assert batch.run(s, ["+49+024", "+49+025"]) == []
+    assert (s.custom_scenery / "P" / dsf.tile_path(49, 24)).exists()
+    assert steps.count(("build", "+49+024")) == 1
+
+
+def test_the_last_build_of_a_tile_counts(tmp_path):
+    log = tmp_path / "batch.jsonl"
+    log.write_text("".join(json.dumps(dict(tile="+49+024", ok=ok)) + "\n" for ok in (True, False)))
+    assert batch.finished(log) == set()

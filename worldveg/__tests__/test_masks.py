@@ -1,10 +1,12 @@
+import cv2
 import numpy as np
 import pytest
 import shapely
 
 from worldveg.config import Settings
 from worldveg.geo import Cell, to_lonlat, to_px
-from worldveg.masks import Layer, World
+from worldveg.masks import Layer, World, solid
+from worldveg.verify import _polys
 
 
 def test_masks_put_features_where_they_belong():
@@ -43,3 +45,23 @@ def test_trees_keep_off_buildings_at_any_latitude(lat):
     for _ in range(5):                                   # a tree stands anywhere within its pixel
         lon, lt = to_lonlat(cell.x0 + xs + rng.random(len(xs)), cell.y0 + ys + rng.random(len(xs)))
         assert not shapely.contains_xy(walls, lon, lt).any()
+
+
+@pytest.mark.parametrize("ring", [
+    [(100, 100), (400, 400), (400, 100), (100, 400)],                                                      # a bow tie
+    [(100, 100), (400, 100), (400, 400), (200, 400), (200, 50), (300, 50), (300, 500), (100, 500)],        # over itself
+    [(100, 100), (400, 100), (400, 400), (100, 400)] * 2])                                                 # drawn twice
+def test_outline_that_crosses_itself_has_no_holes(ring):
+    """The check takes such a building for a solid one, so a single tree in the hole failed the whole tile."""
+    m = np.zeros((600, 600), np.uint8)
+    for rings in solid([ring]):
+        cv2.fillPoly(m, [np.array(r, np.int32) for r in rings], 1)
+    yy, xx = np.mgrid[0:600, 0:600]
+    for p in _polys([[ring]]):
+        assert m[shapely.contains_xy(p, xx, yy)].all()
+
+
+def test_courtyard_stays_open():
+    rings = [[(0, 0), (9, 0), (9, 9), (0, 9)], [(3, 3), (6, 3), (6, 6), (3, 6)]]
+    assert solid(rings) == [rings]
+    assert solid([[(0, 0), (9, 0)]]) == [[[(0, 0), (9, 0)]]]

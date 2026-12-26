@@ -2,11 +2,17 @@
 
 Notes for v0.3.0 and earlier are in the [releases](https://github.com/501NotImplemented/world-vegetation/releases).
 
-## Unreleased
+## v0.3.3 (2026-12-26)
 
 - **Trees on buildings between about 33° north and 33° south.** There the margin around buildings was rounded down to one
   pixel of the canopy map, so a few trees could stand on a wall, and the check then refused the whole tile. The margin
   is now always rounded up. Tiles that failed for this are built again at the next Build.
+- **Buildings, lakes and airports whose outline crosses itself** were left with holes, where trees could stand. The
+  check refused such a tile too.
+- **A tile that cannot be installed,** for example because X-Plane is using the file, no longer stops the whole queue. The
+  next Build installs it without building it again.
+- **A tile whose package was deleted** before it was installed is built again. Before, it stopped the queue.
+- **Area** also takes a list with commas: `US-OH, US-PA`.
 
 ## v0.3.2 (2026-12-26)
 

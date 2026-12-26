@@ -3,9 +3,22 @@ from dataclasses import dataclass, field
 
 import cv2
 import numpy as np
+import shapely
 
 from .detect import disc
 from .geo import Cell, to_px
+
+
+def solid(rings):
+    """An outline that crosses itself would be drawn with holes: adds what is missing. -> [rings]"""
+    if len(rings[0]) < 3:
+        return [rings]
+    p = shapely.Polygon(rings[0], [r for r in rings[1:] if len(r) > 2])
+    if p.is_valid:
+        return [rings]
+    parts = [g for q in (shapely.make_valid(p), p.buffer(0)) for g in getattr(q, "geoms", [q])]
+    return [rings] + [[shapely.get_coordinates(r) for r in (g.exterior, *g.interiors)]
+                      for g in parts if g.geom_type == "Polygon" and not g.is_empty]
 
 
 @dataclass
