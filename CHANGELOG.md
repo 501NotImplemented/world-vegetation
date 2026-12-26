@@ -13,6 +13,8 @@ Notes for v0.3.0 and earlier are in the [releases](https://github.com/501NotImpl
   next Build installs it without building it again.
 - **A tile whose package was deleted** before it was installed is built again. Before, it stopped the queue.
 - **Area** also takes a list with commas: `US-OH, US-PA`.
+- **The preparation does not look like a hang.** While there is nothing to count, the bar moves and the window shows how
+  long the stage has been going.
 - **WorldVegetation.bat** shows why the window cannot open, for example when PySide6 is not installed. Before, it closed
   without a word.
 

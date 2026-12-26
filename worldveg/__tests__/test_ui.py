@@ -74,3 +74,27 @@ def test_bar_starts_again_after_the_download():
     state = dict(done=0, total=1, part=0, text="")
     assert ui.progress("  100% of 5 MB", state) == 100
     assert ui.progress("Preparing: borders", state) == 0
+
+
+def test_window_shows_that_the_preparation_goes_on(tmp_path, monkeypatch):
+    """The preparation of a country can take long with nothing to count, and 0% looked like a hang."""
+    monkeypatch.setattr(ui.App, "load_countries", lambda self: None)
+    app = ui.QApplication.instance() or ui.QApplication([])
+    window = ui.App(tmp_path / "settings.json")
+    now = [100.0]
+    monkeypatch.setattr(ui.time, "monotonic", lambda: now[0])
+    window.state = dict(done=0, total=1, part=0, text="", tiles={})
+    window.receive("line", "[1/1] +46+023")
+    window.receive("line", "    Preparing: OpenStreetMap lines of the whole country")
+    assert window.bar.maximum() == 0                      # the bar moves without a value
+    now[0] += 754
+    window.tick()
+    assert window.status.text().endswith("12:34")
+    window.receive("line", "      1/4  800 s")
+    window.tick()
+    assert window.bar.maximum() == 1000 and window.bar.value() == 250
+    assert window.status.text().endswith("cell 1 of 4")
+    window.receive("line", "    Saving the tile")
+    window.finish(0)
+    assert window.bar.maximum() == 1000 and window.status.text() == "Done"
+    app.processEvents()
