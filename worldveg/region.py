@@ -11,6 +11,8 @@ from . import osm
 from .geo import cells_for, to_px
 
 QUERY = '[out:json][timeout:170];relation["ISO3166-1"="{code}"][boundary=administrative];out geom;'
+REGION_QUERY = ('[out:json][timeout:170];relation["ISO3166-2"="{code}"][boundary=administrative][admin_level=4];'
+                'out geom;')
 
 
 def _path(code, data_dir):
@@ -32,14 +34,29 @@ def extract_borders(data_dir, extract):
     return sorted(codes)
 
 
+def _fetch(code, data_dir, extract):
+    """The border from Overpass. For a region, the extract is the fallback: GDAL has to read all of it, and for
+    a country like the US that is very slow."""
+    path = _path(code, data_dir)
+    is_region = "-" in code
+    try:
+        els = osm.fetch((REGION_QUERY if is_region else QUERY).format(code=code), rounds=1 if is_region else 6)
+    except RuntimeError as ex:
+        if not is_region:
+            raise
+        print(ex, flush=True)
+        print("Preparing: borders from the map data of the whole country (only once, can take long)", flush=True)
+        extract_borders(data_dir, extract)
+    else:
+        if els:
+            osm.write_part(path, els)
+
+
 def load(code, data_dir, extract=None):
     """code: a country (RO) or its region (RO-CJ), which also needs the name of the extract. -> polygon in degrees"""
     path = _path(code, data_dir)
     if not path.exists():
-        if "-" in code:
-            extract_borders(data_dir, extract)
-        else:
-            osm.write_part(path, osm.fetch(QUERY.format(code=code)))
+        _fetch(code, data_dir, extract)
     parts = [p for el in (osm.read_part(path) if path.exists() else []) if el["type"] == "relation"
              for p in osm.relation_polygons(el)]
     if not parts:
