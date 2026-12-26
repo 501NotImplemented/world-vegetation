@@ -10,9 +10,10 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
-from PySide6.QtCore import QPointF, QRectF, QSize, QSizeF, Qt, QUrl, Signal
+from PySide6.QtCore import QPointF, QRectF, QSize, QSizeF, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QFont, QFontMetricsF, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkDiskCache, QNetworkReply, QNetworkRequest
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QCompleter, QFileDialog, QFrame, QHBoxLayout, QLabel,
@@ -88,7 +89,9 @@ def problems(v):
 
 
 def progress(line, state):
-    """Updates state (done, total, part, text, tiles) from a line of the queue's output. -> percent"""
+    """Updates state (done, total, part, text, tiles, busy: work without a count) from a line of the queue's output. -> percent"""
+    state["busy"] = bool(STAGE.match(line)) or state.get("busy", False) and not (
+        STEP.match(line) or CELLS.match(line) or PERCENT.match(line) or line.startswith("Finished: "))
     tiles = state.setdefault("tiles", {})                # name -> waiting, now, done or failed
     if line.startswith("Tiles: "):
         tiles.update(dict.fromkeys(line.split()[1:], "waiting"))
@@ -424,6 +427,10 @@ class App(QWidget):
         self.resize(1060, 700)
         self.build_widgets(saved)
         self.arrived.connect(self.receive)
+        self.since = 0                                   # when the stage in work began
+        self.timer = QTimer(self, interval=1000)
+        self.timer.timeout.connect(self.tick)
+        self.timer.start()
         threading.Thread(target=self.load_countries, daemon=True).start()
 
     def build_widgets(self, saved):
@@ -661,8 +668,11 @@ class App(QWidget):
     def receive(self, kind, value):
         if kind == "line":
             self.log.appendPlainText(value)
+            before = self.state["text"]
             self.show_percent(progress(value, self.state))
-            self.status.setText(self.state["text"])
+            if self.state["text"] != before:
+                self.since = time.monotonic()
+            self.show_status()
             self.map.show_state(self.state["tiles"], self.state["part"])
         elif kind == "countries":
             self.show_countries(value)
@@ -677,8 +687,21 @@ class App(QWidget):
         else:
             self.finish(value)
 
+    def show_status(self):
+        """While there is nothing to count, the bar moves and the time goes, so that it does not look like a hang."""
+        busy = self.state.get("busy", False)
+        self.bar.setMaximum(0 if busy else 1000)
+        spent = int(time.monotonic() - self.since)
+        self.status.setText(self.state["text"] + (f"  {spent // 60}:{spent % 60:02d}" if busy else ""))
+
+    def tick(self):
+        if self.state.get("busy"):
+            self.show_status()
+
     def finish(self, code):
         self.process = None
+        self.state["busy"] = False
+        self.bar.setMaximum(1000)
         self.running(False)
         if self.stopped or code:                         # the tile in work was not finished
             end_tile(self.state["tiles"], "waiting")
