@@ -23,6 +23,11 @@ def main(argv=None):
     ap.add_argument("--force", action="store_true", help="rebuild finished tiles")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--settings")
+    argv = sys.argv[1:] if argv is None else list(argv)
+    for name in ("--tile", "--bbox"):                    # argparse takes a value like -33+151 for an option
+        if name in argv[:-1]:
+            i = argv.index(name)
+            argv[i:i + 2] = [f"{name}={argv[i + 1]}"]
     a = ap.parse_args(argv)
     if a.command != "download" and not (a.tile or a.region):
         ap.error("--tile or --region is required")

@@ -71,8 +71,12 @@ def to_pixels(geom):
 def tiles(geom):
     """-> [(latitude, longitude)] of the tiles the region touches"""
     w, s, e, n = geom.bounds
-    return [(lat, lon) for lat in range(math.floor(s), math.ceil(n)) for lon in range(math.floor(w), math.ceil(e))
-            if geom.intersection(box(lon, lat, lon + 1, lat + 1)).area > 1e-7]
+    out = []
+    for lat in range(math.floor(s), math.ceil(n)):
+        row = geom.intersection(box(w, lat, e, lat + 1))     # a long border is slow to cut for every tile
+        out += [(lat, lon) for lon in range(math.floor(w), math.ceil(e))
+                if row.intersection(box(lon, lat, lon + 1, lat + 1)).area > 1e-7]
+    return out
 
 
 def cells(bbox, geom, size, margin):

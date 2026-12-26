@@ -68,3 +68,9 @@ def test_country_bounds_come_from_the_largest_part():
 def test_web_map_projection():
     assert ui.mercator(0, 0) == pytest.approx((0.5, 0.5))
     assert ui.mercator(-180, 85.0511) == pytest.approx((0, 0), abs=1e-4)
+
+
+def test_bar_starts_again_after_the_download():
+    state = dict(done=0, total=1, part=0, text="")
+    assert ui.progress("  100% of 5 MB", state) == 100
+    assert ui.progress("Preparing: borders", state) == 0

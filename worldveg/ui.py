@@ -105,6 +105,8 @@ def progress(line, state):
         state.update(part=int(m[1]) / int(m[2]), text=f"{state.get('tile', 'Tile')}, cell {m[1]} of {m[2]}")
     elif m := STAGE.match(line):
         state["text"] = "\n".join(filter(None, (state.get("tile"), m[1])))
+        if "tile" not in state:                          # the download is over, the tiles have not started
+            state["part"] = 0
     elif m := PERCENT.match(line):
         state.update(part=int(m[1]) / 100, text=f"Downloading map data: {m[1]}% of {m[2]} MB")
     return min(100, 100 * (state["done"] + state["part"]) / max(1, state["total"]))
@@ -467,7 +469,7 @@ class App(QWidget):
         self.add(form, "data", "Data folder", self.paths["data"],
                  "Downloads and finished packages: tens of gigabytes for a whole country.")
 
-        self.workers = QSpinBox(minimum=1, maximum=64, value=saved.get("workers", 4),
+        self.workers = QSpinBox(minimum=1, maximum=61, value=saved.get("workers", 4),
                                 buttonSymbols=QSpinBox.ButtonSymbols.NoButtons)
         self.workers.setFixedWidth(64)
         self.workers.setAlignment(Qt.AlignmentFlag.AlignCenter)

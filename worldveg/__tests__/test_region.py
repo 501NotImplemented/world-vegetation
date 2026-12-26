@@ -53,3 +53,8 @@ def test_unknown_region_is_not_cached(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="US-XX"):
         region.load("US-XX", tmp_path, "us")
     assert not region._path("US-XX", tmp_path).exists()
+
+
+def test_tiles_leave_out_a_hole():
+    ring = box(0, 0, 5, 5).difference(box(1, 1, 4, 4))
+    assert len(region.tiles(ring)) == 16

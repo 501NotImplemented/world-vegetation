@@ -39,4 +39,25 @@ def test_sea_tile_is_skipped_with_reason(tmp_path, monkeypatch):
     assert batch.run(s, ["A"]) == []
     row = json.loads((tmp_path / "batch.jsonl").read_text(encoding="utf-8"))
     assert row == dict(tile="+44+036", region="A", ok=True, skipped="no land")
-    assert batch.finished(tmp_path / "batch.jsonl") == {"+44+036"}
+    assert batch.finished(tmp_path / "batch.jsonl") == set()
+
+
+def test_southern_tile_reaches_the_command(tmp_path):
+    """argparse took -33+151 after --tile for an option, so nothing south of the equator was built."""
+    settings = tmp_path / "s.json"
+    settings.write_text("{}")
+    ok, text = batch.step("build", "-33+151", settings)
+    assert not ok and 'set "country"' in text             # past the arguments, stopped by the empty settings
+
+
+def test_tile_without_global_scenery_is_checked_again(tmp_path, monkeypatch, capsys):
+    """The person may install Global Scenery for the area later."""
+    s = SimpleNamespace(data_dir=tmp_path, batch_log=tmp_path / "batch.jsonl", extract="x")
+    built = []
+    monkeypatch.setattr(batch, "step", lambda command, tile, f=None: built.append(command) or (False, ""))
+    monkeypatch.setattr(batch.scenery, "no_land", lambda s, lat, lon: "no land")
+    batch.run(s, ["+44+036"])
+    assert "no land" in capsys.readouterr().out
+    monkeypatch.setattr(batch.scenery, "no_land", lambda s, lat, lon: None)
+    batch.run(s, ["+44+036"])
+    assert built == ["build"]

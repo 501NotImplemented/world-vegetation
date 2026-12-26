@@ -8,6 +8,14 @@ Notes for v0.3.0 and earlier are in the [releases](https://github.com/501NotImpl
   "Preparing: borders", because the border was looked up in the map data of the whole country. Now only the region's
   own border is downloaded. The old way remains for when the OpenStreetMap servers do not answer, and the window says
   so.
+- **South of the equator.** Every tile there failed at once, because a name such as `-33+151` was taken for an option.
+- **Tiles with no plants**, such as deserts, no longer fail the check.
+- **Tiles without Global Scenery** are checked again at the next Build, in case it has been installed since. The log says
+  why a tile is skipped.
+- **A new X-Plane** that has never been started, and so has no `scenery_packs.ini`, no longer stops the build.
+- **Whole large countries** get their list of tiles much faster.
+- **Smaller fixes.** The bar returns to 0% after the map data is downloaded, and more than 61 worker processes no longer
+  break the build on Windows.
 
 ## v0.3.1 (2026-12-25)
 
