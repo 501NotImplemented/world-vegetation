@@ -62,7 +62,9 @@ class World:
         grow = lambda m, metres: cv2.dilate(m, disc(metres / cell.mpp)) > 0
         existing = (grow(self.existing_areas.draw(cell, True), s.existing_buffer)
                     | (self.existing_lines.draw(cell, False) > 0))
-        forbidden = (grow(self.buildings.draw(cell, True), s.building_buffer)
+        # whole pixels, rounded up: a tree stands up to a pixel away from its own, so a margin of one is not enough
+        margin = np.ceil(s.building_buffer / cell.mpp) * cell.mpp
+        forbidden = (grow(self.buildings.draw(cell, True), margin)
                      | (self.roads.draw(cell, False) > 0) | grow(self.solid.draw(cell, True), s.water_buffer))
         near = np.zeros((cell.full, cell.full), np.uint8)
         x0, y0, x1, y1 = cell.bounds

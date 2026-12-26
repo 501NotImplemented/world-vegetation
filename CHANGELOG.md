@@ -2,6 +2,12 @@
 
 Notes for v0.3.0 and earlier are in the [releases](https://github.com/501NotImplemented/world-vegetation/releases).
 
+## Unreleased
+
+- **Trees on buildings between about 33° north and 33° south.** There the margin around buildings was rounded down to one
+  pixel of the canopy map, so a few trees could stand on a wall, and the check then refused the whole tile. The margin
+  is now always rounded up. Tiles that failed for this are built again at the next Build.
+
 ## v0.3.2 (2026-12-26)
 
 - **Regions of large countries no longer wait on borders.** A build of a region such as `US-OH` seemed to hang at
