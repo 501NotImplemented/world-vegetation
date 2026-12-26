@@ -57,7 +57,8 @@ def fetch(query, rounds=6):
                 return _post(url, query)
             except Exception as ex:
                 errors.append(f"{urllib.parse.urlsplit(url).hostname}: {str(ex)[:100]}")
-        time.sleep(10 * (i + 1))
+        if i + 1 < rounds:
+            time.sleep(10 * (i + 1))
     raise RuntimeError("OSM is unavailable: " + "; ".join(errors[-3:]))
 
 
