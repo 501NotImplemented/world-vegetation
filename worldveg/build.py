@@ -14,7 +14,7 @@ from shapely.geometry.polygon import orient
 from . import aptdat, chm, dsf, osm, plants, region, scenery
 from .detect import detect, thin
 from .geo import cells_for, metres_per_px, to_lonlat, to_px
-from .masks import Layer, World
+from .masks import Layer, World, solid
 
 MAX_POINTS = 30000
 SOURCES = """Trees and shrubs: Version 2 High Resolution Canopy Height Maps (CHMv2), Meta and World Resources Institute, 2026.
@@ -44,11 +44,12 @@ def load_world(s, lat, lon, bbox):
     print(f"simHeaven: {len(areas)} polygons, {len(points)} trees; OSM: {len(polys)} polygons, {len(roads)} lines; "
           f"VFR: {len(vfr)} buildings; airports: {len(airports)} outlines", flush=True)
     print("Preparing: masks", flush=True)
-    return World(Layer.build((a, None) for a in areas),
+    filled = lambda shapes: Layer.build((r, None) for rings in shapes for r in solid(rings))
+    return World(filled(areas),
                  Layer.build(([l], s.existing_buffer) for l in lines),
-                 Layer.build([(r, None) for k, r in polys if k == "building"] + [([r], None) for r in vfr]),
+                 filled([r for k, r in polys if k == "building"] + [[r] for r in vfr]),
                  Layer.build(([l], w) for l, w in roads),
-                 Layer.build([(r, None) for k, r in polys if k == "water"] + [([r], None) for r in airports]),
+                 filled([r for k, r in polys if k == "water"] + [[r] for r in airports]),
                  np.column_stack(to_px(*np.array(points, float).reshape(-1, 2).T)))
 
 

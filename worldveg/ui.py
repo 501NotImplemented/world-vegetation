@@ -629,7 +629,7 @@ class App(QWidget):
             self.paths.get(first, self.country).setFocus()
             return
         save_settings(self.path, v)
-        args = [sys.executable.replace("pythonw", "python"), "-m", "worldveg.batch", *self.area.text().upper().split(),
+        args = [sys.executable.replace("pythonw", "python"), "-m", "worldveg.batch", *self.area.text().upper().replace(",", " ").split(),
                 "--settings", str(self.path)]
         args += [] if self.installing.isChecked() else ["--no-install"]
         self.stopped, self.state = False, dict(done=0, total=1, part=0, text="Starting...", tiles={})

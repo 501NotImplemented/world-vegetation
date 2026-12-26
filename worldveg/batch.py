@@ -50,12 +50,22 @@ def install(s, lat, lon):
     shutil.copy2(src / "SOURCES.txt", dst / "SOURCES.txt")
 
 
+def try_install(s, lat, lon):
+    """A file in use must not stop the queue; the next run installs the tile without building it."""
+    try:
+        install(s, lat, lon)
+        return True
+    except OSError as ex:
+        print(f"    could not install the tile (is X-Plane running?): {ex}", flush=True)
+        return False
+
+
 def finished(log, installed=False):
     """Tiles that need no more work; installed=True leaves out those built with --no-install."""
     if not log.exists():
         return set()
-    rows = {r["tile"]: r for r in map(json.loads, log.read_text(encoding="utf-8").splitlines()) if r["ok"]}
-    rows = {t: r for t, r in rows.items() if "skipped" not in r}      # Global Scenery may be installed later
+    rows = {r["tile"]: r for r in map(json.loads, log.read_text(encoding="utf-8").splitlines())}         # the last one of each tile
+    rows = {t: r for t, r in rows.items() if r["ok"] and "skipped" not in r}      # Global Scenery may be installed later
     return {t for t, r in rows.items() if not installed or r.get("installed", True)}
 
 
@@ -89,21 +99,20 @@ def run(s, areas, installing=True, settings_file=None):
         if why := scenery.no_land(s, lat, lon):
             print("    skipped:", why, flush=True)
             row = dict(tile=tile, region=area, ok=True, skipped=why)
-        elif tile in built:                              # built earlier with --no-install
-            install(s, lat, lon)
-            row = dict(tile=tile, region=area, ok=True, installed=True)
+        elif tile in built and (s.data_dir / "packages" / s.package_name / dsf.tile_path(lat, lon)).exists():
+            row = dict(tile=tile, region=area, ok=True, installed=try_install(s, lat, lon))       # built, but not installed
         else:
             ok, text = step("build", tile, settings_file)
             stats = json.loads(m[0]) if ok and (m := re.search(r"^\{.*\}$", text, re.M)) else {}
             if ok:
                 ok, text = step("verify", tile, settings_file)
-            if ok and installing:
-                install(s, lat, lon)
-            row = dict(tile=tile, region=area, ok=ok, installed=ok and installing, total_s=round(time.time() - t0), **stats)
+            installed = ok and installing and try_install(s, lat, lon)
+            row = dict(tile=tile, region=area, ok=ok, installed=installed, total_s=round(time.time() - t0), **stats)
             if not ok:
-                failed.append(tile)
                 row["output"] = text[-2500:]
-                print("    failed", flush=True)
+        if not row["ok"] or installing and not row.get("installed", True):
+            failed.append(tile)
+            print("    failed", flush=True)
         with open(log, "a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"Finished: {len(todo)} tiles, failed: {', '.join(failed) or 'none'}", flush=True)
