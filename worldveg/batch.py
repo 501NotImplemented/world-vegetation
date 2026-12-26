@@ -28,7 +28,7 @@ def pin(mask):
 
 def step(command, tile, settings_file=None):
     """Runs one command and shows its output as it comes. -> (success, output)"""
-    args = [sys.executable, "-m", "worldveg", command, "--tile", tile]
+    args = [sys.executable, "-m", "worldveg", command, f"--tile={tile}"]             # with "=": -33+151 looks like an option
     args += ["--settings", str(settings_file)] if settings_file else []
     lines = []
     with subprocess.Popen(args, cwd=config.ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -55,6 +55,7 @@ def finished(log, installed=False):
     if not log.exists():
         return set()
     rows = {r["tile"]: r for r in map(json.loads, log.read_text(encoding="utf-8").splitlines()) if r["ok"]}
+    rows = {t: r for t, r in rows.items() if "skipped" not in r}      # Global Scenery may be installed later
     return {t for t, r in rows.items() if not installed or r.get("installed", True)}
 
 
@@ -86,6 +87,7 @@ def run(s, areas, installing=True, settings_file=None):
             continue
         t0 = time.time()
         if why := scenery.no_land(s, lat, lon):
+            print("    skipped:", why, flush=True)
             row = dict(tile=tile, region=area, ok=True, skipped=why)
         elif tile in built:                              # built earlier with --no-install
             install(s, lat, lon)

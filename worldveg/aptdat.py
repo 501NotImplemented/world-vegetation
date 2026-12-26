@@ -10,7 +10,10 @@ PAD_RADIUS = 25.0
 def enabled_packs(custom_scenery: Path):
     """Folders from scenery_packs.ini in priority order, without the disabled ones."""
     packs = []
-    for line in (custom_scenery / "scenery_packs.ini").read_text(encoding="utf-8", errors="replace").splitlines():
+    listing = custom_scenery / "scenery_packs.ini"
+    if not listing.exists():                             # X-Plane writes it at the first start, with every package enabled
+        return sorted(p for p in custom_scenery.glob("*") if p.is_dir())
+    for line in listing.read_text(encoding="utf-8", errors="replace").splitlines():
         if line.startswith("SCENERY_PACK ") and "*GLOBAL_AIRPORTS*" not in line:
             p = line.split(" ", 1)[1].strip().rstrip("/\\")
             packs.append(Path(p) if Path(p).is_absolute() else custom_scenery.parent / p)

@@ -67,11 +67,12 @@ def verify(s, lat, lon, bbox, out_dir, area=None):
         "trees outside the area": 0 if area is None else outside(pts[:, :2], area),
         "unknown models": len({p.name for p in d.polygons} - {*plants.NAMES, plants.YOUNG, plants.SHRUB, plants.FOREST}),
     }
-    dist = cKDTree(xy).query(xy, k=2)[0][:, 1]
     print(f"points: {len(pts)}, forest polygons: {len(forests)}")
-    print(f"smallest distance between points {dist.min():.1f} m, to simHeaven trees "
-          f"{gap(sh_points) if sh_points else float('nan'):.1f} m")
-    print("heights, percentiles 5/50/95:", np.percentile(pts[:, 2], [5, 50, 95]))
+    if len(pts):
+        dist = cKDTree(xy).query(xy, k=2)[0][:, 1]
+        print(f"smallest distance between points {dist.min():.1f} m, to simHeaven trees "
+              f"{gap(sh_points) if sh_points else float('nan'):.1f} m")
+        print("heights, percentiles 5/50/95:", np.percentile(pts[:, 2], [5, 50, 95]))
     print("models:", dict(Counter({n: sum(len(r) for p in d.polygons if p.name == n for r in p.rings)
                                   for n in {p.name.split('/')[-1] and p.name for p in d.polygons}}).most_common()))
     bad = 0

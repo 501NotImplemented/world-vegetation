@@ -164,7 +164,8 @@ def build(s, lat, lon, bbox, out_dir, area=None):
     print(f"{len(cells)} cells, masks ready in {time.time() - t0:.0f} s", flush=True)
     res = []
     every = max(1, len(cells) // 100)
-    with cf.ProcessPoolExecutor(s.workers, initializer=_init, initargs=(world, s)) as ex:
+    # Windows allows at most 61 processes in a pool
+    with cf.ProcessPoolExecutor(min(s.workers, 61), initializer=_init, initargs=(world, s)) as ex:
         for i, r in enumerate(ex.map(process, cells), 1):
             res.append(r if area is None else keep_inside(r, px))
             if i == 1 or i % every == 0 or i == len(cells):

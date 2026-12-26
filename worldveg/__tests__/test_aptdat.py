@@ -34,3 +34,8 @@ def test_disabled_packs_are_skipped(tmp_path):
     (cs / "scenery_packs.ini").write_text("SCENERY\n\nSCENERY_PACK Custom Scenery/A B/\n"
                                           "SCENERY_PACK_DISABLED Custom Scenery/C/\nSCENERY_PACK *GLOBAL_AIRPORTS*\n")
     assert aptdat.enabled_packs(cs) == [cs / "A B"]
+
+
+def test_x_plane_that_was_never_started_has_no_pack_list(tmp_path):
+    (tmp_path / "Some Airport").mkdir()
+    assert aptdat.enabled_packs(tmp_path) == [tmp_path / "Some Airport"]
