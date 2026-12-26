@@ -2,11 +2,12 @@
 
 Notes for v0.3.0 and earlier are in the [releases](https://github.com/501NotImplemented/world-vegetation/releases).
 
-## Unreleased
+## v0.3.2 (2026-12-26)
 
-- **Regions of large countries start at once.** A build of a region such as `US-OH` seemed to hang at
-  "Preparing: borders", because the border was looked up in the map data of the whole country. Now only the region's own
-  border is downloaded. The old way remains for when the OpenStreetMap servers do not answer, and the window says so.
+- **Regions of large countries no longer wait on borders.** A build of a region such as `US-OH` seemed to hang at
+  "Preparing: borders", because the border was looked up in the map data of the whole country. Now only the region's
+  own border is downloaded. The old way remains for when the OpenStreetMap servers do not answer, and the window says
+  so.
 
 ## v0.3.1 (2026-12-25)
 
