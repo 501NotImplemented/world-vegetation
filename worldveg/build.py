@@ -11,7 +11,7 @@ from shapely.affinity import translate
 from shapely.geometry import box
 from shapely.geometry.polygon import orient
 
-from . import aptdat, chm, dsf, osm, plants, region, scenery
+from . import aptdat, biome, chm, dsf, osm, plants, region, scenery
 from .detect import detect, thin
 from .geo import cells_for, metres_per_px, to_lonlat, to_px
 from .masks import Layer, World, solid
@@ -21,6 +21,9 @@ SOURCES = """Trees and shrubs: Version 2 High Resolution Canopy Height Maps (CHM
 Source imagery for CHM (c) 2016 Vantor. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 The data was changed: forests, single trees and shrubs were extracted from the height map.
 Buildings, roads and water for the masks: (c) OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright
+Climate: Koppen-Geiger maps, Beck et al. (2023), https://doi.org/10.1038/s41597-023-02549-6,
+CC BY 4.0 as stated at https://www.gloh2o.org/koppen/
+Forest types: Copernicus Global Land Service, Land Cover 100m, 2019, https://doi.org/10.5281/zenodo.3939050, CC BY 4.0
 Plant models: the default X-Plane 12 library (Laminar Research).
 The package adds to simHeaven X-WORLD and does not replace it.
 """
@@ -114,9 +117,11 @@ def _clusters(pts, names, kind, size):
             yield dsf.Polygon(names[key[a, 0]], 512 + 255, [rows[i:min(i + MAX_POINTS, b)]])
 
 
-def to_polygons(forests, trees, shrubs, size, seed=1):
+def to_polygons(forests, trees, shrubs, size, seed=1, biomes=None):
+    """biomes: climate and leaf types; without them everything is temperate."""
     out = []
     for p in forests:
+        model = plants.forest(biomes.of_polygon(p) if biomes else plants.DEFAULT)
         parts = [p]
         while parts:                                  # a DSF polygon holds at most 255 rings
             q = parts.pop()
@@ -128,11 +133,12 @@ def to_polygons(forests, trees, shrubs, size, seed=1):
                 for half in (q.intersection(a), q.intersection(b)):
                     parts += [g for g in getattr(half, "geoms", [half]) if g.geom_type == "Polygon"]
             else:
-                out.append(dsf.Polygon(plants.FOREST, 255, _rings(q)))
+                out.append(dsf.Polygon(model, 255, _rings(q)))
     rng = np.random.default_rng(seed)
-    kind = plants.choose(trees[:, 2], rng.random(len(trees)))
-    names = [*plants.NAMES, plants.YOUNG]
-    out += _clusters(trees, names, np.where(kind < 0, len(names) - 1, kind), size)
+    stands = biomes.of_pixels(trees[:, 0], trees[:, 1]) if biomes else np.full(len(trees), plants.DEFAULT)
+    kind = plants.choose(trees[:, 2], rng.random(len(trees)), stands)
+    trees = np.column_stack([trees[:, :2], plants.fit(trees[:, 2], kind)])
+    out += _clusters(trees, plants.MODELS, np.where(kind < 0, plants.young(stands), kind), size)
     out += _clusters(shrubs, [plants.SHRUB], np.zeros(len(shrubs)), size)
     return out
 
@@ -155,6 +161,8 @@ def keep_inside(result, px):
 def build(s, lat, lon, bbox, out_dir, area=None):
     """area: the area's polygon in degrees, or None"""
     t0 = time.time()
+    print("Preparing: climate and forest types", flush=True)
+    biomes = biome.load(lat, lon, s.data_dir)
     world = load_world(s, lat, lon, bbox)
     if area is None:
         cells = cells_for(bbox, s.cell_px, s.margin_px)
@@ -186,7 +194,7 @@ def build(s, lat, lon, bbox, out_dir, area=None):
         for p in r[1]:
             q = p if frame.contains(p) else p.intersection(frame)
             forests += [g for g in getattr(q, "geoms", [q]) if g.geom_type == "Polygon" and g.area > 100]
-    polys = to_polygons(forests, trees, shrubs, s.cell_px)
+    polys = to_polygons(forests, trees, shrubs, s.cell_px, biomes=biomes)
     path = out_dir / dsf.tile_path(lat, lon)
     dsf.write(path, lat, lon, polys, s.dsftool)
     (out_dir / "SOURCES.txt").write_text(SOURCES, encoding="utf-8")

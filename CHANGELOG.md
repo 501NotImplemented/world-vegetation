@@ -2,6 +2,14 @@
 
 Notes for v0.3.0 and earlier are in the [releases](https://github.com/501NotImplemented/world-vegetation/releases).
 
+## v0.4.0 (2026-12-30)
+
+- **Trees that suit the place.** The climate and the forest type now decide the models: spruce and fir in cold mountains,
+  pines around the Mediterranean, kapok trees and palms in the tropics. Before, every country got temperate oaks and
+  maples. Where the maps know nothing, the temperate set stays.
+- **Finished tiles** keep their old trees until they are built again. The README says how.
+- The first build downloads about 7 MB of climate map, and a small piece of the forest type map for each tile.
+
 ## v0.3.3 (2026-12-26)
 
 - **Trees on buildings between about 33° north and 33° south.** There the margin around buildings was rounded down to one

@@ -73,7 +73,9 @@ Without simHeaven those places stay empty. To fill them, build the package yours
    enabled package), on buildings from `*_VFR` packages, or where simHeaven already has vegetation.
 3. **Detection.** Continuous canopy of 2,000 m² or more becomes a forest polygon. Narrower strips and low growth become
    single trees. Plants 1.5–3 m high become shrubs.
-4. **Models.** The species is picked at random from those that fit the height.
+4. **Models.** The climate (Köppen-Geiger, about 1 km) and the forest type (Copernicus Land Cover, about 100 m) decide
+   between conifers, broadleaves and mixed forest, from cold to tropical. A single tree gets a random species from those
+   that fit the place and the height.
 5. **Output.** The result is clipped to the border of the country and saved as a DSF without exclusion zones, so that
    simHeaven's forests stay visible.
 
@@ -118,8 +120,12 @@ and above orthophotos and meshes.
 - **Countries.** The list has the 198 countries and territories for which [Geofabrik](https://download.geofabrik.de/) has
   an OpenStreetMap extract. Ukraine has been built in full; for Romania, one border tile has been built and checked. The
   others use the same data and code but have not been tried.
-- **Species.** The model set in [`worldveg/plants.py`](worldveg/plants.py) suits a temperate climate: mixed forests and
-  deciduous single trees. For spruce mountains, deserts or the tropics, choose other models there from the X-Plane library.
+- **Species** follow the climate and forest type, within what the X-Plane library has: there is no larch or eucalyptus,
+  so Siberia gets spruce and fir, and Australia gets other broadleaved trees. Where the maps know nothing, the plants are
+  temperate. Shrubs are the same everywhere. The choice is made in [`worldveg/plants.py`](worldveg/plants.py) and
+  [`worldveg/biome.py`](worldveg/biome.py).
+- **Tiles built before v0.4.0** keep their old trees. To give them the new ones, build them again with
+  `python -m worldveg build --tile +46+023 --force`, then copy the tile from the `packages` folder in your data folder.
 - **Overseas territories.** A country's border may include them, but its extract may not, and then buildings and roads are
   missing from the masks. For such countries, fill in Area.
 - **Regions** work where OpenStreetMap marks them as `admin_level=4` with an ISO 3166-2 code. Elsewhere, use tiles.
@@ -189,5 +195,8 @@ python -m pytest
 - **Buildings, roads, water, borders, the map in the window:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 - **Plant models:** the default X-Plane 12 library (Laminar Research).
 - **Flags in the window:** [Flagpedia](https://flagpedia.net/download), public domain.
+- **Climate:** Köppen-Geiger maps 1991–2020, [Beck et al. (2023)](https://doi.org/10.1038/s41597-023-02549-6),
+  CC BY 4.0 as stated on [their site](https://www.gloh2o.org/koppen/).
+- **Forest types:** Copernicus Global Land Service, [Land Cover 100m, 2019](https://doi.org/10.5281/zenodo.3939050), CC BY 4.0.
 
 Each build puts a `SOURCES.txt` with these credits next to the package. Keep that file if you share the package.

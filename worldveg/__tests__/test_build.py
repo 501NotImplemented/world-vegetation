@@ -32,6 +32,6 @@ def test_polygons_keep_every_point_and_split_by_cell():
     trees = base + rng.random((5000, 3)) * (4000, 4000, 20) + (0, 0, 3)
     polys = build.to_polygons([], trees, trees[:10], 2048)
     assert sum(len(p.rings[0]) for p in polys) == 5010
-    assert {p.name for p in polys} <= {*plants.NAMES, plants.YOUNG, plants.SHRUB}
+    assert {p.name for p in polys} <= plants.ALL
     for p in polys:
         assert np.ptp(p.rings[0][:, 0]) < 2048 / 2 ** 25 * 360 + 1e-9
