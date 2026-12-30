@@ -65,7 +65,7 @@ def verify(s, lat, lon, bbox, out_dir, area=None):
         "points outside the bbox": int(((pts[:, 0] < bbox[0] - slack) | (pts[:, 0] > bbox[2] + slack)
                                     | (pts[:, 1] < bbox[1] - slack) | (pts[:, 1] > bbox[3] + slack)).sum()),
         "trees outside the area": 0 if area is None else outside(pts[:, :2], area),
-        "unknown models": len({p.name for p in d.polygons} - {*plants.NAMES, plants.YOUNG, plants.SHRUB, plants.FOREST}),
+        "unknown models": len({p.name for p in d.polygons} - plants.ALL),
     }
     print(f"points: {len(pts)}, forest polygons: {len(forests)}")
     if len(pts):
